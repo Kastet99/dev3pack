@@ -1,11 +1,11 @@
 // One contender. Without an image, the card paints a poster from the project's name.
 import { useState } from 'react'
-import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import type { Card, Side } from '@/src/contracts/api'
-import { colors, fonts, slab, stamp } from '@/src/ui/theme'
+import { colors, fonts } from '@/src/ui/theme'
 
-export const sideColor: Record<Side, string> = { a: colors.orange, b: colors.teal }
+export const sideColor: Record<Side, string> = { a: '#ff825d', b: '#75d6c5' }
 
 export function FighterCard({
   card,
@@ -23,6 +23,8 @@ export function FighterCard({
   onPress: () => void
 }) {
   const accent = sideColor[side]
+  const { width, height } = useWindowDimensions()
+  const landscape = width > height
   const [broken, setBroken] = useState(false)
   const image = card.imageUrl && !broken ? card.imageUrl : null
 
@@ -36,38 +38,39 @@ export function FighterCard({
         onPress={onPress}
         style={[
           styles.card,
-          { borderColor: colors.ink, ...slab(selected ? 7 : 4) },
-          selected && { borderColor: accent, transform: [{ scale: 1.02 }] },
-          dimmed && { opacity: 0.55 },
+          { borderColor: selected ? accent : '#424454' },
+          selected && { borderColor: accent },
+          dimmed && { opacity: 0.65 },
         ]}
       >
-        <View style={[styles.poster, { backgroundColor: accent }]}>
+        <View style={[styles.poster, landscape && styles.posterLandscape, { backgroundColor: side === 'a' ? '#713e38' : '#315b5c' }]}><View style={[styles.topStripe, { backgroundColor: accent }]} />
           {image ? (
             <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setBroken(true)} />
           ) : (
             <>
-              <Text style={styles.initial}>{card.name.slice(0, 1).toUpperCase()}</Text>
-              <Text style={styles.description} numberOfLines={4}>
-                {card.description}
-              </Text>
+              <Text style={[styles.initial, landscape && styles.initialLandscape]}>{card.name.slice(0, 1).toUpperCase()}</Text>
             </>
           )}
-          <View style={styles.badge}>
-            <Text style={[styles.badgeText, { color: accent }]}>{side.toUpperCase()}</Text>
+          <View style={[styles.badge, { backgroundColor: accent }]}>
+            <Text style={styles.badgeText}>{side.toUpperCase()}</Text>
           </View>
         </View>
-        <View style={styles.info}>
+        <View style={[styles.info, landscape && styles.infoLandscape]}>
           <Text style={styles.name} numberOfLines={2}>
             {card.name}
           </Text>
           <Text style={styles.line} numberOfLines={3}>
             {card.oneLiner}
           </Text>
+          {card.description ? <Text style={styles.description} numberOfLines={4}>{card.description}</Text> : null}
           {card.claims.slice(0, 3).map((claim) => (
             <Text key={claim} style={styles.claim} numberOfLines={2}>
-              {claim}
+              • {claim}
             </Text>
           ))}
+        </View>
+        <View style={[styles.pickBar, selected && { backgroundColor: accent }]}>
+          <Text style={[styles.pickText, selected && { color: '#171923' }]}>{selected ? '✓  PICKED' : 'TAP TO PICK'}</Text>
         </View>
       </Pressable>
       <Pressable
@@ -85,33 +88,30 @@ export function FighterCard({
 
 const styles = StyleSheet.create({
   column: { flex: 1, gap: 10 },
-  card: { flex: 1, borderRadius: 4, borderWidth: 4, overflow: 'hidden', backgroundColor: colors.paper },
-  poster: { height: 150, alignItems: 'center', justifyContent: 'center', padding: 10, borderBottomWidth: 4, borderColor: colors.ink },
-  initial: { color: colors.text, fontFamily: fonts.display, fontSize: 58, lineHeight: 74, ...stamp(4) },
-  description: { color: colors.ink, fontFamily: fonts.bold, fontSize: 11, textAlign: 'center' },
+  card: { flex: 1, borderRadius: 10, borderWidth: 2, overflow: 'hidden', backgroundColor: '#292b3b' },
+  poster: { height: 112, alignItems: 'center', justifyContent: 'center', padding: 10, backgroundColor: '#30333d' },
+  posterLandscape: { height: 52, padding: 0 },
+  topStripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 5 },
+  initial: { color: colors.text, fontFamily: fonts.display, fontSize: 54 },
+  initialLandscape: { fontSize: 32 },
+  description: { color: '#aeb2bd', fontSize: 12, lineHeight: 18 },
   badge: {
     position: 'absolute',
     top: 6,
     left: 6,
     width: 32,
     height: 32,
-    backgroundColor: colors.ink,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontFamily: fonts.display, fontSize: 18 },
-  info: { padding: 9, gap: 6 },
-  name: { color: colors.ink, fontFamily: fonts.display, fontSize: 19 },
-  line: { color: '#4a3b26', fontFamily: fonts.body, fontSize: 14, lineHeight: 19 },
-  claim: {
-    color: colors.ink,
-    fontFamily: fonts.bold,
-    fontSize: 12,
-    borderWidth: 2,
-    borderColor: colors.ink,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    backgroundColor: '#ecd9a8',
-  },
-  link: { fontFamily: fonts.heading, fontSize: 13, textAlign: 'center' },
+  badgeText: { color: '#171923', fontFamily: fonts.display, fontSize: 18 },
+  info: { padding: 14, gap: 8 },
+  infoLandscape: { padding: 10, gap: 4 },
+  name: { color: '#fff', fontFamily: fonts.heading, fontSize: 18 },
+  line: { color: '#c8cbd2', fontSize: 14, lineHeight: 20 },
+  claim: { color: '#aeb2bd', fontSize: 12, lineHeight: 18 },
+  pickBar: { marginTop: 'auto', padding: 10, backgroundColor: '#393b4c', alignItems: 'center' },
+  pickText: { color: '#e6e6ec', fontFamily: fonts.heading, fontSize: 11, letterSpacing: 1 },
+  link: { color: '#b8bdc8', fontSize: 12, textAlign: 'center' },
 })

@@ -1,6 +1,6 @@
 // The one screen: the city, with buildings, alerts and panels layered on top.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BackHandler, StyleSheet, View } from 'react-native'
+import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Api, ChainMode } from './api/types'
 import { useSound } from './audio/sound'
@@ -28,6 +28,8 @@ type Banner = { title: string; detail: string; color: string }
 export function Game() {
   const sound = useSound()
   const insets = useSafeAreaInsets()
+  const { width, height } = useWindowDimensions()
+  const landscape = width > height
   const { api } = useAppState()
   const { address } = useWallet()
   const city = useRef<CityHandle>(null)
@@ -154,7 +156,7 @@ export function Game() {
         ref={city}
         paused={!!inside || settings}
         focus={focus}
-        minimapBottom={intro ? null : insets.bottom + DOCK_HEIGHT + 20}
+        minimapBottom={intro ? null : insets.bottom + (landscape ? 12 : DOCK_HEIGHT + 20)}
         onArrive={onArrive}
         onReady={onReady}
       />

@@ -1,6 +1,6 @@
 {
   "width": 1080,
-  "height": 2340,
+  "height": 30000,
   "spawn": "spawn",
   "nodes": {
     "plaza_top": {
@@ -46,6 +46,742 @@
     "office_door": {
       "x": 690,
       "y": 2047
+    },
+    "market": {
+      "x": 540,
+      "y": 2400
+    },
+    "waterfront": {
+      "x": 540,
+      "y": 2790
+    },
+    "west_hill": {
+      "x": 185,
+      "y": 2570
+    },
+    "east_hill": {
+      "x": 895,
+      "y": 2570
+    },
+    "district_1_0": {
+      "x": 540,
+      "y": 3000
+    },
+    "district_1_1": {
+      "x": 540,
+      "y": 3200
+    },
+    "district_1_2": {
+      "x": 300,
+      "y": 3200
+    },
+    "district_1_3": {
+      "x": 300,
+      "y": 3700
+    },
+    "district_1_4": {
+      "x": 760,
+      "y": 3700
+    },
+    "district_1_5": {
+      "x": 760,
+      "y": 4200
+    },
+    "district_1_6": {
+      "x": 300,
+      "y": 4200
+    },
+    "district_1_7": {
+      "x": 300,
+      "y": 4700
+    },
+    "district_1_8": {
+      "x": 760,
+      "y": 4700
+    },
+    "district_1_9": {
+      "x": 760,
+      "y": 5200
+    },
+    "district_1_10": {
+      "x": 300,
+      "y": 5200
+    },
+    "district_1_11": {
+      "x": 300,
+      "y": 5700
+    },
+    "district_1_12": {
+      "x": 540,
+      "y": 5700
+    },
+    "district_1_13": {
+      "x": 540,
+      "y": 6000
+    },
+    "district_1_branch_2": {
+      "x": 110,
+      "y": 3200
+    },
+    "district_1_branch_4": {
+      "x": 960,
+      "y": 3700
+    },
+    "district_1_branch_6": {
+      "x": 110,
+      "y": 4200
+    },
+    "district_1_branch_8": {
+      "x": 960,
+      "y": 4700
+    },
+    "district_1_branch_10": {
+      "x": 110,
+      "y": 5200
+    },
+    "district_1_branch_12": {
+      "x": 960,
+      "y": 5700
+    },
+    "district_2_0": {
+      "x": 540,
+      "y": 6000
+    },
+    "district_2_1": {
+      "x": 540,
+      "y": 6200
+    },
+    "district_2_2": {
+      "x": 300,
+      "y": 6200
+    },
+    "district_2_3": {
+      "x": 300,
+      "y": 6700
+    },
+    "district_2_4": {
+      "x": 760,
+      "y": 6700
+    },
+    "district_2_5": {
+      "x": 760,
+      "y": 7200
+    },
+    "district_2_6": {
+      "x": 300,
+      "y": 7200
+    },
+    "district_2_7": {
+      "x": 300,
+      "y": 7700
+    },
+    "district_2_8": {
+      "x": 760,
+      "y": 7700
+    },
+    "district_2_9": {
+      "x": 760,
+      "y": 8200
+    },
+    "district_2_10": {
+      "x": 300,
+      "y": 8200
+    },
+    "district_2_11": {
+      "x": 300,
+      "y": 8700
+    },
+    "district_2_12": {
+      "x": 540,
+      "y": 8700
+    },
+    "district_2_13": {
+      "x": 540,
+      "y": 9000
+    },
+    "district_2_branch_2": {
+      "x": 110,
+      "y": 6200
+    },
+    "district_2_branch_4": {
+      "x": 960,
+      "y": 6700
+    },
+    "district_2_branch_6": {
+      "x": 110,
+      "y": 7200
+    },
+    "district_2_branch_8": {
+      "x": 960,
+      "y": 7700
+    },
+    "district_2_branch_10": {
+      "x": 110,
+      "y": 8200
+    },
+    "district_2_branch_12": {
+      "x": 960,
+      "y": 8700
+    },
+    "district_3_0": {
+      "x": 540,
+      "y": 9000
+    },
+    "district_3_1": {
+      "x": 540,
+      "y": 9200
+    },
+    "district_3_2": {
+      "x": 300,
+      "y": 9200
+    },
+    "district_3_3": {
+      "x": 300,
+      "y": 9700
+    },
+    "district_3_4": {
+      "x": 760,
+      "y": 9700
+    },
+    "district_3_5": {
+      "x": 760,
+      "y": 10200
+    },
+    "district_3_6": {
+      "x": 300,
+      "y": 10200
+    },
+    "district_3_7": {
+      "x": 300,
+      "y": 10700
+    },
+    "district_3_8": {
+      "x": 760,
+      "y": 10700
+    },
+    "district_3_9": {
+      "x": 760,
+      "y": 11200
+    },
+    "district_3_10": {
+      "x": 300,
+      "y": 11200
+    },
+    "district_3_11": {
+      "x": 300,
+      "y": 11700
+    },
+    "district_3_12": {
+      "x": 540,
+      "y": 11700
+    },
+    "district_3_13": {
+      "x": 540,
+      "y": 12000
+    },
+    "district_3_branch_2": {
+      "x": 110,
+      "y": 9200
+    },
+    "district_3_branch_4": {
+      "x": 960,
+      "y": 9700
+    },
+    "district_3_branch_6": {
+      "x": 110,
+      "y": 10200
+    },
+    "district_3_branch_8": {
+      "x": 960,
+      "y": 10700
+    },
+    "district_3_branch_10": {
+      "x": 110,
+      "y": 11200
+    },
+    "district_3_branch_12": {
+      "x": 960,
+      "y": 11700
+    },
+    "district_4_0": {
+      "x": 540,
+      "y": 12000
+    },
+    "district_4_1": {
+      "x": 540,
+      "y": 12200
+    },
+    "district_4_2": {
+      "x": 300,
+      "y": 12200
+    },
+    "district_4_3": {
+      "x": 300,
+      "y": 12700
+    },
+    "district_4_4": {
+      "x": 760,
+      "y": 12700
+    },
+    "district_4_5": {
+      "x": 760,
+      "y": 13200
+    },
+    "district_4_6": {
+      "x": 300,
+      "y": 13200
+    },
+    "district_4_7": {
+      "x": 300,
+      "y": 13700
+    },
+    "district_4_8": {
+      "x": 760,
+      "y": 13700
+    },
+    "district_4_9": {
+      "x": 760,
+      "y": 14200
+    },
+    "district_4_10": {
+      "x": 300,
+      "y": 14200
+    },
+    "district_4_11": {
+      "x": 300,
+      "y": 14700
+    },
+    "district_4_12": {
+      "x": 540,
+      "y": 14700
+    },
+    "district_4_13": {
+      "x": 540,
+      "y": 15000
+    },
+    "district_4_branch_2": {
+      "x": 110,
+      "y": 12200
+    },
+    "district_4_branch_4": {
+      "x": 960,
+      "y": 12700
+    },
+    "district_4_branch_6": {
+      "x": 110,
+      "y": 13200
+    },
+    "district_4_branch_8": {
+      "x": 960,
+      "y": 13700
+    },
+    "district_4_branch_10": {
+      "x": 110,
+      "y": 14200
+    },
+    "district_4_branch_12": {
+      "x": 960,
+      "y": 14700
+    },
+    "district_5_0": {
+      "x": 540,
+      "y": 15000
+    },
+    "district_5_1": {
+      "x": 540,
+      "y": 15200
+    },
+    "district_5_2": {
+      "x": 300,
+      "y": 15200
+    },
+    "district_5_3": {
+      "x": 300,
+      "y": 15700
+    },
+    "district_5_4": {
+      "x": 760,
+      "y": 15700
+    },
+    "district_5_5": {
+      "x": 760,
+      "y": 16200
+    },
+    "district_5_6": {
+      "x": 300,
+      "y": 16200
+    },
+    "district_5_7": {
+      "x": 300,
+      "y": 16700
+    },
+    "district_5_8": {
+      "x": 760,
+      "y": 16700
+    },
+    "district_5_9": {
+      "x": 760,
+      "y": 17200
+    },
+    "district_5_10": {
+      "x": 300,
+      "y": 17200
+    },
+    "district_5_11": {
+      "x": 300,
+      "y": 17700
+    },
+    "district_5_12": {
+      "x": 540,
+      "y": 17700
+    },
+    "district_5_13": {
+      "x": 540,
+      "y": 18000
+    },
+    "district_5_branch_2": {
+      "x": 110,
+      "y": 15200
+    },
+    "district_5_branch_4": {
+      "x": 960,
+      "y": 15700
+    },
+    "district_5_branch_6": {
+      "x": 110,
+      "y": 16200
+    },
+    "district_5_branch_8": {
+      "x": 960,
+      "y": 16700
+    },
+    "district_5_branch_10": {
+      "x": 110,
+      "y": 17200
+    },
+    "district_5_branch_12": {
+      "x": 960,
+      "y": 17700
+    },
+    "district_6_0": {
+      "x": 540,
+      "y": 18000
+    },
+    "district_6_1": {
+      "x": 540,
+      "y": 18200
+    },
+    "district_6_2": {
+      "x": 300,
+      "y": 18200
+    },
+    "district_6_3": {
+      "x": 300,
+      "y": 18700
+    },
+    "district_6_4": {
+      "x": 760,
+      "y": 18700
+    },
+    "district_6_5": {
+      "x": 760,
+      "y": 19200
+    },
+    "district_6_6": {
+      "x": 300,
+      "y": 19200
+    },
+    "district_6_7": {
+      "x": 300,
+      "y": 19700
+    },
+    "district_6_8": {
+      "x": 760,
+      "y": 19700
+    },
+    "district_6_9": {
+      "x": 760,
+      "y": 20200
+    },
+    "district_6_10": {
+      "x": 300,
+      "y": 20200
+    },
+    "district_6_11": {
+      "x": 300,
+      "y": 20700
+    },
+    "district_6_12": {
+      "x": 540,
+      "y": 20700
+    },
+    "district_6_13": {
+      "x": 540,
+      "y": 21000
+    },
+    "district_6_branch_2": {
+      "x": 110,
+      "y": 18200
+    },
+    "district_6_branch_4": {
+      "x": 960,
+      "y": 18700
+    },
+    "district_6_branch_6": {
+      "x": 110,
+      "y": 19200
+    },
+    "district_6_branch_8": {
+      "x": 960,
+      "y": 19700
+    },
+    "district_6_branch_10": {
+      "x": 110,
+      "y": 20200
+    },
+    "district_6_branch_12": {
+      "x": 960,
+      "y": 20700
+    },
+    "district_7_0": {
+      "x": 540,
+      "y": 21000
+    },
+    "district_7_1": {
+      "x": 540,
+      "y": 21200
+    },
+    "district_7_2": {
+      "x": 300,
+      "y": 21200
+    },
+    "district_7_3": {
+      "x": 300,
+      "y": 21700
+    },
+    "district_7_4": {
+      "x": 760,
+      "y": 21700
+    },
+    "district_7_5": {
+      "x": 760,
+      "y": 22200
+    },
+    "district_7_6": {
+      "x": 300,
+      "y": 22200
+    },
+    "district_7_7": {
+      "x": 300,
+      "y": 22700
+    },
+    "district_7_8": {
+      "x": 760,
+      "y": 22700
+    },
+    "district_7_9": {
+      "x": 760,
+      "y": 23200
+    },
+    "district_7_10": {
+      "x": 300,
+      "y": 23200
+    },
+    "district_7_11": {
+      "x": 300,
+      "y": 23700
+    },
+    "district_7_12": {
+      "x": 540,
+      "y": 23700
+    },
+    "district_7_13": {
+      "x": 540,
+      "y": 24000
+    },
+    "district_7_branch_2": {
+      "x": 110,
+      "y": 21200
+    },
+    "district_7_branch_4": {
+      "x": 960,
+      "y": 21700
+    },
+    "district_7_branch_6": {
+      "x": 110,
+      "y": 22200
+    },
+    "district_7_branch_8": {
+      "x": 960,
+      "y": 22700
+    },
+    "district_7_branch_10": {
+      "x": 110,
+      "y": 23200
+    },
+    "district_7_branch_12": {
+      "x": 960,
+      "y": 23700
+    },
+    "district_8_0": {
+      "x": 540,
+      "y": 24000
+    },
+    "district_8_1": {
+      "x": 540,
+      "y": 24200
+    },
+    "district_8_2": {
+      "x": 300,
+      "y": 24200
+    },
+    "district_8_3": {
+      "x": 300,
+      "y": 24700
+    },
+    "district_8_4": {
+      "x": 760,
+      "y": 24700
+    },
+    "district_8_5": {
+      "x": 760,
+      "y": 25200
+    },
+    "district_8_6": {
+      "x": 300,
+      "y": 25200
+    },
+    "district_8_7": {
+      "x": 300,
+      "y": 25700
+    },
+    "district_8_8": {
+      "x": 760,
+      "y": 25700
+    },
+    "district_8_9": {
+      "x": 760,
+      "y": 26200
+    },
+    "district_8_10": {
+      "x": 300,
+      "y": 26200
+    },
+    "district_8_11": {
+      "x": 300,
+      "y": 26700
+    },
+    "district_8_12": {
+      "x": 540,
+      "y": 26700
+    },
+    "district_8_13": {
+      "x": 540,
+      "y": 27000
+    },
+    "district_8_branch_2": {
+      "x": 110,
+      "y": 24200
+    },
+    "district_8_branch_4": {
+      "x": 960,
+      "y": 24700
+    },
+    "district_8_branch_6": {
+      "x": 110,
+      "y": 25200
+    },
+    "district_8_branch_8": {
+      "x": 960,
+      "y": 25700
+    },
+    "district_8_branch_10": {
+      "x": 110,
+      "y": 26200
+    },
+    "district_8_branch_12": {
+      "x": 960,
+      "y": 26700
+    },
+    "district_9_0": {
+      "x": 540,
+      "y": 27000
+    },
+    "district_9_1": {
+      "x": 540,
+      "y": 27200
+    },
+    "district_9_2": {
+      "x": 300,
+      "y": 27200
+    },
+    "district_9_3": {
+      "x": 300,
+      "y": 27700
+    },
+    "district_9_4": {
+      "x": 760,
+      "y": 27700
+    },
+    "district_9_5": {
+      "x": 760,
+      "y": 28200
+    },
+    "district_9_6": {
+      "x": 300,
+      "y": 28200
+    },
+    "district_9_7": {
+      "x": 300,
+      "y": 28700
+    },
+    "district_9_8": {
+      "x": 760,
+      "y": 28700
+    },
+    "district_9_9": {
+      "x": 760,
+      "y": 29200
+    },
+    "district_9_10": {
+      "x": 300,
+      "y": 29200
+    },
+    "district_9_11": {
+      "x": 300,
+      "y": 29700
+    },
+    "district_9_12": {
+      "x": 540,
+      "y": 29700
+    },
+    "district_9_13": {
+      "x": 540,
+      "y": 30000
+    },
+    "district_9_branch_2": {
+      "x": 110,
+      "y": 27200
+    },
+    "district_9_branch_4": {
+      "x": 960,
+      "y": 27700
+    },
+    "district_9_branch_6": {
+      "x": 110,
+      "y": 28200
+    },
+    "district_9_branch_8": {
+      "x": 960,
+      "y": 28700
+    },
+    "district_9_branch_10": {
+      "x": 110,
+      "y": 29200
+    },
+    "district_9_branch_12": {
+      "x": 960,
+      "y": 29700
     }
   },
   "edges": [
@@ -88,6 +824,742 @@
     [
       "office_junction",
       "office_door"
+    ],
+    [
+      "office_junction",
+      "market"
+    ],
+    [
+      "market",
+      "waterfront"
+    ],
+    [
+      "market",
+      "west_hill"
+    ],
+    [
+      "market",
+      "east_hill"
+    ],
+    [
+      "waterfront",
+      "district_1_0"
+    ],
+    [
+      "district_1_0",
+      "district_1_1"
+    ],
+    [
+      "district_1_1",
+      "district_1_2"
+    ],
+    [
+      "district_1_2",
+      "district_1_3"
+    ],
+    [
+      "district_1_3",
+      "district_1_4"
+    ],
+    [
+      "district_1_4",
+      "district_1_5"
+    ],
+    [
+      "district_1_5",
+      "district_1_6"
+    ],
+    [
+      "district_1_6",
+      "district_1_7"
+    ],
+    [
+      "district_1_7",
+      "district_1_8"
+    ],
+    [
+      "district_1_8",
+      "district_1_9"
+    ],
+    [
+      "district_1_9",
+      "district_1_10"
+    ],
+    [
+      "district_1_10",
+      "district_1_11"
+    ],
+    [
+      "district_1_11",
+      "district_1_12"
+    ],
+    [
+      "district_1_12",
+      "district_1_13"
+    ],
+    [
+      "district_1_2",
+      "district_1_branch_2"
+    ],
+    [
+      "district_1_4",
+      "district_1_branch_4"
+    ],
+    [
+      "district_1_6",
+      "district_1_branch_6"
+    ],
+    [
+      "district_1_8",
+      "district_1_branch_8"
+    ],
+    [
+      "district_1_10",
+      "district_1_branch_10"
+    ],
+    [
+      "district_1_12",
+      "district_1_branch_12"
+    ],
+    [
+      "district_1_13",
+      "district_2_0"
+    ],
+    [
+      "district_2_0",
+      "district_2_1"
+    ],
+    [
+      "district_2_1",
+      "district_2_2"
+    ],
+    [
+      "district_2_2",
+      "district_2_3"
+    ],
+    [
+      "district_2_3",
+      "district_2_4"
+    ],
+    [
+      "district_2_4",
+      "district_2_5"
+    ],
+    [
+      "district_2_5",
+      "district_2_6"
+    ],
+    [
+      "district_2_6",
+      "district_2_7"
+    ],
+    [
+      "district_2_7",
+      "district_2_8"
+    ],
+    [
+      "district_2_8",
+      "district_2_9"
+    ],
+    [
+      "district_2_9",
+      "district_2_10"
+    ],
+    [
+      "district_2_10",
+      "district_2_11"
+    ],
+    [
+      "district_2_11",
+      "district_2_12"
+    ],
+    [
+      "district_2_12",
+      "district_2_13"
+    ],
+    [
+      "district_2_2",
+      "district_2_branch_2"
+    ],
+    [
+      "district_2_4",
+      "district_2_branch_4"
+    ],
+    [
+      "district_2_6",
+      "district_2_branch_6"
+    ],
+    [
+      "district_2_8",
+      "district_2_branch_8"
+    ],
+    [
+      "district_2_10",
+      "district_2_branch_10"
+    ],
+    [
+      "district_2_12",
+      "district_2_branch_12"
+    ],
+    [
+      "district_2_13",
+      "district_3_0"
+    ],
+    [
+      "district_3_0",
+      "district_3_1"
+    ],
+    [
+      "district_3_1",
+      "district_3_2"
+    ],
+    [
+      "district_3_2",
+      "district_3_3"
+    ],
+    [
+      "district_3_3",
+      "district_3_4"
+    ],
+    [
+      "district_3_4",
+      "district_3_5"
+    ],
+    [
+      "district_3_5",
+      "district_3_6"
+    ],
+    [
+      "district_3_6",
+      "district_3_7"
+    ],
+    [
+      "district_3_7",
+      "district_3_8"
+    ],
+    [
+      "district_3_8",
+      "district_3_9"
+    ],
+    [
+      "district_3_9",
+      "district_3_10"
+    ],
+    [
+      "district_3_10",
+      "district_3_11"
+    ],
+    [
+      "district_3_11",
+      "district_3_12"
+    ],
+    [
+      "district_3_12",
+      "district_3_13"
+    ],
+    [
+      "district_3_2",
+      "district_3_branch_2"
+    ],
+    [
+      "district_3_4",
+      "district_3_branch_4"
+    ],
+    [
+      "district_3_6",
+      "district_3_branch_6"
+    ],
+    [
+      "district_3_8",
+      "district_3_branch_8"
+    ],
+    [
+      "district_3_10",
+      "district_3_branch_10"
+    ],
+    [
+      "district_3_12",
+      "district_3_branch_12"
+    ],
+    [
+      "district_3_13",
+      "district_4_0"
+    ],
+    [
+      "district_4_0",
+      "district_4_1"
+    ],
+    [
+      "district_4_1",
+      "district_4_2"
+    ],
+    [
+      "district_4_2",
+      "district_4_3"
+    ],
+    [
+      "district_4_3",
+      "district_4_4"
+    ],
+    [
+      "district_4_4",
+      "district_4_5"
+    ],
+    [
+      "district_4_5",
+      "district_4_6"
+    ],
+    [
+      "district_4_6",
+      "district_4_7"
+    ],
+    [
+      "district_4_7",
+      "district_4_8"
+    ],
+    [
+      "district_4_8",
+      "district_4_9"
+    ],
+    [
+      "district_4_9",
+      "district_4_10"
+    ],
+    [
+      "district_4_10",
+      "district_4_11"
+    ],
+    [
+      "district_4_11",
+      "district_4_12"
+    ],
+    [
+      "district_4_12",
+      "district_4_13"
+    ],
+    [
+      "district_4_2",
+      "district_4_branch_2"
+    ],
+    [
+      "district_4_4",
+      "district_4_branch_4"
+    ],
+    [
+      "district_4_6",
+      "district_4_branch_6"
+    ],
+    [
+      "district_4_8",
+      "district_4_branch_8"
+    ],
+    [
+      "district_4_10",
+      "district_4_branch_10"
+    ],
+    [
+      "district_4_12",
+      "district_4_branch_12"
+    ],
+    [
+      "district_4_13",
+      "district_5_0"
+    ],
+    [
+      "district_5_0",
+      "district_5_1"
+    ],
+    [
+      "district_5_1",
+      "district_5_2"
+    ],
+    [
+      "district_5_2",
+      "district_5_3"
+    ],
+    [
+      "district_5_3",
+      "district_5_4"
+    ],
+    [
+      "district_5_4",
+      "district_5_5"
+    ],
+    [
+      "district_5_5",
+      "district_5_6"
+    ],
+    [
+      "district_5_6",
+      "district_5_7"
+    ],
+    [
+      "district_5_7",
+      "district_5_8"
+    ],
+    [
+      "district_5_8",
+      "district_5_9"
+    ],
+    [
+      "district_5_9",
+      "district_5_10"
+    ],
+    [
+      "district_5_10",
+      "district_5_11"
+    ],
+    [
+      "district_5_11",
+      "district_5_12"
+    ],
+    [
+      "district_5_12",
+      "district_5_13"
+    ],
+    [
+      "district_5_2",
+      "district_5_branch_2"
+    ],
+    [
+      "district_5_4",
+      "district_5_branch_4"
+    ],
+    [
+      "district_5_6",
+      "district_5_branch_6"
+    ],
+    [
+      "district_5_8",
+      "district_5_branch_8"
+    ],
+    [
+      "district_5_10",
+      "district_5_branch_10"
+    ],
+    [
+      "district_5_12",
+      "district_5_branch_12"
+    ],
+    [
+      "district_5_13",
+      "district_6_0"
+    ],
+    [
+      "district_6_0",
+      "district_6_1"
+    ],
+    [
+      "district_6_1",
+      "district_6_2"
+    ],
+    [
+      "district_6_2",
+      "district_6_3"
+    ],
+    [
+      "district_6_3",
+      "district_6_4"
+    ],
+    [
+      "district_6_4",
+      "district_6_5"
+    ],
+    [
+      "district_6_5",
+      "district_6_6"
+    ],
+    [
+      "district_6_6",
+      "district_6_7"
+    ],
+    [
+      "district_6_7",
+      "district_6_8"
+    ],
+    [
+      "district_6_8",
+      "district_6_9"
+    ],
+    [
+      "district_6_9",
+      "district_6_10"
+    ],
+    [
+      "district_6_10",
+      "district_6_11"
+    ],
+    [
+      "district_6_11",
+      "district_6_12"
+    ],
+    [
+      "district_6_12",
+      "district_6_13"
+    ],
+    [
+      "district_6_2",
+      "district_6_branch_2"
+    ],
+    [
+      "district_6_4",
+      "district_6_branch_4"
+    ],
+    [
+      "district_6_6",
+      "district_6_branch_6"
+    ],
+    [
+      "district_6_8",
+      "district_6_branch_8"
+    ],
+    [
+      "district_6_10",
+      "district_6_branch_10"
+    ],
+    [
+      "district_6_12",
+      "district_6_branch_12"
+    ],
+    [
+      "district_6_13",
+      "district_7_0"
+    ],
+    [
+      "district_7_0",
+      "district_7_1"
+    ],
+    [
+      "district_7_1",
+      "district_7_2"
+    ],
+    [
+      "district_7_2",
+      "district_7_3"
+    ],
+    [
+      "district_7_3",
+      "district_7_4"
+    ],
+    [
+      "district_7_4",
+      "district_7_5"
+    ],
+    [
+      "district_7_5",
+      "district_7_6"
+    ],
+    [
+      "district_7_6",
+      "district_7_7"
+    ],
+    [
+      "district_7_7",
+      "district_7_8"
+    ],
+    [
+      "district_7_8",
+      "district_7_9"
+    ],
+    [
+      "district_7_9",
+      "district_7_10"
+    ],
+    [
+      "district_7_10",
+      "district_7_11"
+    ],
+    [
+      "district_7_11",
+      "district_7_12"
+    ],
+    [
+      "district_7_12",
+      "district_7_13"
+    ],
+    [
+      "district_7_2",
+      "district_7_branch_2"
+    ],
+    [
+      "district_7_4",
+      "district_7_branch_4"
+    ],
+    [
+      "district_7_6",
+      "district_7_branch_6"
+    ],
+    [
+      "district_7_8",
+      "district_7_branch_8"
+    ],
+    [
+      "district_7_10",
+      "district_7_branch_10"
+    ],
+    [
+      "district_7_12",
+      "district_7_branch_12"
+    ],
+    [
+      "district_7_13",
+      "district_8_0"
+    ],
+    [
+      "district_8_0",
+      "district_8_1"
+    ],
+    [
+      "district_8_1",
+      "district_8_2"
+    ],
+    [
+      "district_8_2",
+      "district_8_3"
+    ],
+    [
+      "district_8_3",
+      "district_8_4"
+    ],
+    [
+      "district_8_4",
+      "district_8_5"
+    ],
+    [
+      "district_8_5",
+      "district_8_6"
+    ],
+    [
+      "district_8_6",
+      "district_8_7"
+    ],
+    [
+      "district_8_7",
+      "district_8_8"
+    ],
+    [
+      "district_8_8",
+      "district_8_9"
+    ],
+    [
+      "district_8_9",
+      "district_8_10"
+    ],
+    [
+      "district_8_10",
+      "district_8_11"
+    ],
+    [
+      "district_8_11",
+      "district_8_12"
+    ],
+    [
+      "district_8_12",
+      "district_8_13"
+    ],
+    [
+      "district_8_2",
+      "district_8_branch_2"
+    ],
+    [
+      "district_8_4",
+      "district_8_branch_4"
+    ],
+    [
+      "district_8_6",
+      "district_8_branch_6"
+    ],
+    [
+      "district_8_8",
+      "district_8_branch_8"
+    ],
+    [
+      "district_8_10",
+      "district_8_branch_10"
+    ],
+    [
+      "district_8_12",
+      "district_8_branch_12"
+    ],
+    [
+      "district_8_13",
+      "district_9_0"
+    ],
+    [
+      "district_9_0",
+      "district_9_1"
+    ],
+    [
+      "district_9_1",
+      "district_9_2"
+    ],
+    [
+      "district_9_2",
+      "district_9_3"
+    ],
+    [
+      "district_9_3",
+      "district_9_4"
+    ],
+    [
+      "district_9_4",
+      "district_9_5"
+    ],
+    [
+      "district_9_5",
+      "district_9_6"
+    ],
+    [
+      "district_9_6",
+      "district_9_7"
+    ],
+    [
+      "district_9_7",
+      "district_9_8"
+    ],
+    [
+      "district_9_8",
+      "district_9_9"
+    ],
+    [
+      "district_9_9",
+      "district_9_10"
+    ],
+    [
+      "district_9_10",
+      "district_9_11"
+    ],
+    [
+      "district_9_11",
+      "district_9_12"
+    ],
+    [
+      "district_9_12",
+      "district_9_13"
+    ],
+    [
+      "district_9_2",
+      "district_9_branch_2"
+    ],
+    [
+      "district_9_4",
+      "district_9_branch_4"
+    ],
+    [
+      "district_9_6",
+      "district_9_branch_6"
+    ],
+    [
+      "district_9_8",
+      "district_9_branch_8"
+    ],
+    [
+      "district_9_10",
+      "district_9_branch_10"
+    ],
+    [
+      "district_9_12",
+      "district_9_branch_12"
     ]
   ],
   "buildings": [

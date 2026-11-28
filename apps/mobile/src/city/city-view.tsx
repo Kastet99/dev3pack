@@ -2,6 +2,7 @@
 import { Canvas, Group, Image, useFont, useImage } from '@shopify/react-native-skia'
 import { Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { GestureResponderEvent, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   Easing,
   useDerivedValue,
@@ -22,7 +23,8 @@ import { coverTransform, findPath, Point } from './path'
 
 const nodes = map.nodes as Record<string, Point>
 const WALK_SPEED = 0.56 // painting pixels per millisecond
-const HOME = { x: map.width / 2, y: map.height / 2, zoom: 1 }
+const HOME = { ...nodes[map.spawn]!, zoom: 1.5 }
+const TILE_HEIGHT = 3000
 const EASE = Easing.inOut(Easing.cubic)
 const TOUR: BuildingId[] = ['vc_arena', 'design_studio', 'byte_studio', 'product_lab', 'office']
 const TOUR_HOLD = 1700
@@ -49,7 +51,9 @@ interface Props {
 
 export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady }: Props) {
   const sound = useSound()
+  const insets = useSafeAreaInsets()
   const painting = useImage(require('@/assets/city/city.jpg'))
+  const district = useImage(require('@/assets/city/district.jpg'))
   const signFont = useFont(require('@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'), 36)
   const bannerFont = useFont(require('@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'), 38)
   const [view, setView] = useState({ width: 0, height: 0 })
@@ -115,6 +119,7 @@ export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady 
     }
     x.set(px)
     y.set(py)
+    if (!focus) camera.set({ x: px, y: py, zoom: 1.5 })
     if (next > 0) route.set(path.slice(next))
     if (next >= path.length) {
       targetVisible.set(0)
@@ -155,7 +160,7 @@ export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady 
 
   // Camera: sweep in on first sight, then follow the focused building.
   const introDone = useRef(false)
-  const ready = !!painting && view.width > 0
+  const ready = !!painting && !!district && view.width > 0
   useEffect(() => {
     if (!ready) return
     if (!introDone.current) {
@@ -165,9 +170,9 @@ export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady 
       return
     }
     const building = map.buildings.find((b) => b.id === focus)
-    const goal = building ? { x: building.center.x, y: building.center.y + 60, zoom: 1.85 } : HOME
+    const goal = building ? { x: building.center.x, y: building.center.y + 60, zoom: 1.85 } : { x: x.get(), y: y.get(), zoom: 1.5 }
     camera.set(withTiming(goal, { duration: building ? 650 : 800, easing: EASE }))
-  }, [camera, focus, onReady, ready])
+  }, [camera, focus, onReady, ready, x, y])
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
@@ -184,7 +189,7 @@ export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady 
             withTiming({ x: b.center.x, y: b.center.y + 40, zoom: 1.9 }, { duration: TOUR_MOVE, easing: EASE }),
           )
         })
-        camera.set(withSequence(...moves, withDelay(TOUR_HOLD, withTiming(HOME, { duration: 1600, easing: EASE }))))
+        camera.set(withSequence(...moves, withDelay(TOUR_HOLD, withTiming({ x: x.get(), y: y.get(), zoom: 1.5 }, { duration: 1600, easing: EASE }))))
         timers.current.forEach(clearTimeout)
         const step = TOUR_HOLD + TOUR_MOVE
         timers.current = [
@@ -193,13 +198,16 @@ export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady 
         ]
       },
     }),
-    [camera, visit],
+    [camera, visit, x, y],
   )
 
   const world = useDerivedValue(() => {
     const { scale } = coverTransform(view, map.width, map.height)
     const cam = camera.get()
-    const s = scale * cam.zoom || 1
+    // A landscape screen already fills the map width; ease back the zoom so
+    // buildings and nearby streets remain visible around the player.
+    const zoom = view.width > view.height ? Math.max(1, cam.zoom * 0.72) : cam.zoom
+    const s = scale * zoom || 1
     // Keep the painting covering the screen while zoomed.
     const halfW = view.width / 2 / s
     const halfH = view.height / 2 / s
@@ -246,7 +254,10 @@ export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady 
     >
       <Canvas style={StyleSheet.absoluteFill}>
         <Group transform={world}>
-          {painting ? <Image image={painting} x={0} y={0} width={map.width} height={map.height} /> : null}
+          {painting ? <Image image={painting} x={0} y={0} width={map.width} height={TILE_HEIGHT} /> : null}
+          {district ? Array.from({ length: map.height / TILE_HEIGHT - 1 }, (_, i) => (
+            <Image key={i} image={district} x={0} y={(i + 1) * TILE_HEIGHT} width={map.width} height={TILE_HEIGHT} />
+          )) : null}
           <Sun clock={clock} />
           <BannerPlane clock={clock} font={bannerFont} />
           <Birds clock={clock} />
@@ -262,8 +273,8 @@ export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady 
         accessibilityLabel="City map. Use the building buttons below to travel."
       />
       {painting && minimapBottom !== null ? (
-        <View style={{ position: 'absolute', left: 12, bottom: minimapBottom }} pointerEvents="none">
-          <Minimap image={painting} x={x} y={y} facing={facing} />
+        <View style={{ position: 'absolute', left: insets.left + 12, bottom: minimapBottom }} pointerEvents="none">
+          <Minimap image={painting} district={district} x={x} y={y} facing={facing} />
         </View>
       ) : null}
     </View>

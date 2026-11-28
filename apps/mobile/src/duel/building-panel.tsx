@@ -1,6 +1,6 @@
 // What happens inside a building: pick a winner, say why, collect the reward.
 import { useState } from 'react'
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native'
 import Animated, { FadeIn, SlideInDown, SlideOutDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSound } from '@/src/audio/sound'
@@ -9,8 +9,7 @@ import type { BuildingId, Quest, Side } from '@/src/contracts/api'
 import { useAppState } from '@/src/state/app-state'
 import { Ballot } from '@/src/state/ballots'
 import { Body, Chip, NeonButton, Notice, Shimmer, Title } from '@/src/ui/components'
-import { buildingTheme, colors, fonts, formatUsdc, stamp } from '@/src/ui/theme'
-import { PitchStage } from '@/src/vc/pitch-stage'
+import { buildingTheme, colors, fonts, formatUsdc } from '@/src/ui/theme'
 import { HoldToTalk } from '@/src/voice/hold-to-talk'
 import { useConnect } from '@/src/wallet/use-connect'
 import { FighterCard, sideColor } from './fighter-card'
@@ -31,18 +30,20 @@ export function BuildingPanel({
 }) {
   const theme = buildingTheme[building]
   const insets = useSafeAreaInsets()
+  const { width, height } = useWindowDimensions()
+  const landscape = width > height
   const { api } = useAppState()
 
   return (
     <Animated.View
       entering={SlideInDown.duration(380)}
       exiting={SlideOutDown.duration(260)}
-      style={[styles.panel, { paddingTop: insets.top + 8, borderColor: theme.accent }]}
+      style={[styles.panel, { paddingTop: insets.top + 8, paddingLeft: insets.left, paddingRight: insets.right }]}
     >
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Title style={[styles.heading, { color: theme.accent }]}>{theme.name.toUpperCase()}</Title>
-          <Body style={styles.tagline}>{theme.tagline}</Body>
+          <Text style={styles.heading}>{theme.name}</Text>
+          {!landscape ? <Body style={styles.tagline}>{theme.tagline}</Body> : null}
         </View>
         {api.mode === 'demo' ? <Chip color={colors.gold} label="DEMO DATA" /> : null}
         <Pressable accessibilityRole="button" accessibilityLabel="Back to the city" hitSlop={12} onPress={onClose} style={styles.close}>
@@ -173,8 +174,11 @@ function Choosing({
   onSkip: () => void
 }) {
   const sound = useSound()
+  const { width, height } = useWindowDimensions()
+  const landscape = width > height
   const [choice, setChoice] = useState<Side | null>(null)
   const [reason, setReason] = useState('')
+  const [showReason, setShowReason] = useState(false)
 
   const pick = (side: Side) => {
     sound.play('tap')
@@ -182,46 +186,28 @@ function Choosing({
   }
 
   return (
-    <View style={{ gap: 14 }}>
-      <Title style={styles.center}>{quest.prompt}</Title>
-      {quest.building === 'vc_arena' ? (
-        <PitchStage quest={quest} choice={choice} disabled={voting} onPick={pick} />
-      ) : (
-        <View style={styles.cards}>
-          {(['a', 'b'] as const).map((side) => (
-            <FighterCard
-              key={side}
-              card={quest[side]}
-              side={side}
-              selected={choice === side}
-              dimmed={choice !== null && choice !== side}
-              disabled={voting}
-              onPress={() => pick(side)}
-            />
-          ))}
-        </View>
-      )}
-      <HoldToTalk
-        disabled={voting}
-        onTranscript={(text) => setReason((current) => (current ? `${current} ${text}` : text).slice(0, 500))}
-      />
-      <TextInput
-        accessibilityLabel="Why this one? Optional"
-        value={reason}
-        onChangeText={setReason}
-        placeholder="Why? Talk or type (optional)"
-        placeholderTextColor={colors.muted}
-        multiline
-        maxLength={500}
-        editable={!voting}
-        style={styles.input}
-      />
+    <View style={{ gap: landscape ? 8 : 14 }}>
+      {!landscape ? <Text style={styles.roundLabel}>✦  THE CHALLENGE  ✦</Text> : null}
+      <Text style={[styles.question, landscape && styles.questionLandscape]}>{quest.prompt}</Text>
+      {!landscape ? <Text style={styles.helper}>TAP A CONTENDER TO MAKE YOUR PICK</Text> : null}
+      <View style={styles.cards}>
+        {(['a', 'b'] as const).map((side) => (
+          <FighterCard key={side} card={quest[side]} side={side} selected={choice === side} dimmed={choice !== null && choice !== side} disabled={voting} onPress={() => pick(side)} />
+        ))}
+      </View>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: showReason }} onPress={() => setShowReason(!showReason)} style={styles.reasonToggle}>
+        <Text style={styles.reasonLabel}>{showReason ? '−' : '+'}  Add a reason <Text style={styles.optional}>optional</Text></Text>
+      </Pressable>
+      {showReason ? <View style={{ gap: 10 }}>
+        <TextInput accessibilityLabel="Why this one? Optional" value={reason} onChangeText={setReason} placeholder="What stood out to you?" placeholderTextColor="#9298a5" multiline maxLength={500} editable={!voting} style={styles.input} />
+        <HoldToTalk disabled={voting} onTranscript={(text) => setReason((current) => (current ? `${current} ${text}` : text).slice(0, 500))} />
+      </View> : null}
       {error ? <Body style={[styles.center, { color: colors.danger }]}>{error}</Body> : null}
-      <NeonButton
-        accent={choice ? sideColor[choice] : colors.muted}
-        busy={voting}
-        disabled={!choice}
-        label={choice ? `Lock in ${choice.toUpperCase()}` : 'Pick a winner'}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !choice || voting }}
+        disabled={!choice || voting}
+        style={[styles.submit, (!choice || voting) && styles.submitDisabled]}
         onPress={() => {
           if (!choice) return
           void onVote(quest, choice, reason).then((ok) => {
@@ -233,7 +219,7 @@ function Choosing({
             }
           })
         }}
-      />
+      ><Text style={[styles.submitText, (!choice || voting) && { color: '#e3e2e7' }]}>{voting ? 'LOCKING IN…' : choice ? 'LOCK IN YOUR PICK  →' : 'PICK YOUR CONTENDER'}</Text></Pressable>
       <Text style={styles.reward}>
         Reward {formatUsdc(quest.reward)} USDC for taking part, whichever you pick.
       </Text>
@@ -243,21 +229,31 @@ function Choosing({
 }
 
 const styles = StyleSheet.create({
-  panel: { ...StyleSheet.absoluteFill, backgroundColor: '#29251ef7', borderTopWidth: 6, zIndex: 20 },
+  panel: { ...StyleSheet.absoluteFill, backgroundColor: '#1b1c2a', zIndex: 20 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingBottom: 10 },
-  tagline: { color: colors.muted, fontSize: 13 },
-  close: { width: 42, height: 42, borderRadius: 4, borderWidth: 3, borderColor: colors.ink, backgroundColor: colors.panelRaised, alignItems: 'center', justifyContent: 'center' },
+  tagline: { color: '#a8adba', fontSize: 13 },
+  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#292c34', alignItems: 'center', justifyContent: 'center' },
   closeText: { color: colors.text, fontSize: 18 },
   content: { padding: 18, paddingTop: 6, gap: 14, flexGrow: 1 },
   cards: { flexDirection: 'row', gap: 12 },
   center: { textAlign: 'center' },
-  heading: { fontSize: 32, lineHeight: 42, ...stamp(4) },
+  heading: { color: '#fff3d7', fontFamily: fonts.display, fontSize: 22, letterSpacing: 0.5 },
+  roundLabel: { color: '#ffce79', fontFamily: fonts.heading, fontSize: 11, letterSpacing: 2, textAlign: 'center', marginTop: 12 },
+  question: { color: '#fff8e9', fontFamily: fonts.display, fontSize: 27, lineHeight: 34, textAlign: 'center' },
+  questionLandscape: { fontSize: 20, lineHeight: 26 },
+  helper: { color: '#afb1c3', fontFamily: fonts.heading, fontSize: 10, letterSpacing: 1.2, textAlign: 'center', marginTop: -6 },
+  reasonToggle: { paddingVertical: 12, paddingHorizontal: 14, backgroundColor: '#292b3b', borderRadius: 8 },
+  reasonLabel: { color: '#f1f2f5', fontSize: 14, fontWeight: '600' },
+  optional: { color: '#9298a5', fontWeight: '400' },
+  submit: { minHeight: 54, borderRadius: 12, backgroundColor: '#ffce79', borderBottomWidth: 5, borderBottomColor: '#a6643c', alignItems: 'center', justifyContent: 'center' },
+  submitDisabled: { backgroundColor: '#4a4b58', borderBottomColor: '#30313b' },
+  submitText: { color: '#24212a', fontFamily: fonts.heading, fontSize: 15, letterSpacing: 1 },
   input: {
     minHeight: 52,
-    borderWidth: 3,
-    borderColor: colors.line,
-    borderRadius: 4,
-    backgroundColor: '#17110b66',
+    borderWidth: 1,
+    borderColor: '#454a56',
+    borderRadius: 12,
+    backgroundColor: '#20232b',
     paddingHorizontal: 14,
     paddingVertical: 10,
     color: colors.text,
@@ -265,5 +261,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     textAlignVertical: 'top',
   },
-  reward: { color: colors.muted, fontFamily: fonts.body, fontSize: 12, textAlign: 'center' },
+  reward: { color: '#aeb2bd', fontSize: 12, textAlign: 'center' },
 })

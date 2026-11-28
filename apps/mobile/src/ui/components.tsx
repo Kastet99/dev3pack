@@ -1,6 +1,13 @@
 import { PropsWithChildren, useEffect } from 'react'
 import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated'
 import { useSound } from '@/src/audio/sound'
 import { colors, fonts, slab, stamp } from './theme'
 
@@ -27,6 +34,7 @@ export function NeonButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
       disabled={disabled || busy}
       onPress={() => {
         sound.play('tap')
@@ -48,7 +56,15 @@ export function NeonButton({
   )
 }
 
-export function Chip({ label, color = colors.teal, style }: { label: string; color?: string; style?: StyleProp<ViewStyle> }) {
+export function Chip({
+  label,
+  color = colors.teal,
+  style,
+}: {
+  label: string
+  color?: string
+  style?: StyleProp<ViewStyle>
+}) {
   return (
     <View style={[styles.chip, { borderColor: color }, style]}>
       <Text style={[styles.chipText, { color }]}>{label}</Text>
@@ -66,12 +82,18 @@ export function Title({ children, style }: PropsWithChildren<{ style?: StyleProp
 
 /** Loading placeholder that breathes, shaped by `style`. */
 export function Shimmer({ style }: { style?: StyleProp<ViewStyle> }) {
+  const reducedMotion = useReducedMotion()
   const opacity = useSharedValue(0.35)
   useEffect(() => {
+    if (reducedMotion) {
+      opacity.value = 0.65
+      return
+    }
     opacity.value = withRepeat(withTiming(0.85, { duration: 700 }), -1, true)
-  }, [opacity])
+    return () => cancelAnimation(opacity)
+  }, [opacity, reducedMotion])
   const animated = useAnimatedStyle(() => ({ opacity: opacity.value }))
-  return <Animated.View style={[styles.shimmer, style, animated]} />
+  return <Animated.View accessible={false} style={[styles.shimmer, style, animated]} />
 }
 
 /** Full-panel message for empty and error states. */

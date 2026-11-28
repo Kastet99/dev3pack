@@ -47,3 +47,20 @@ test('disconnected walkways do not create a route across the gap', () => {
   const graph = { nodes: { a: { x: 0, y: 0 }, b: { x: 10, y: 0 }, c: { x: 100, y: 0 }, d: { x: 110, y: 0 } }, edges: [['a', 'b'], ['c', 'd']] }
   assert.deepEqual(findPath(graph, graph.nodes.a, graph.nodes.d), [graph.nodes.a])
 })
+
+
+test('expanded districts connect to the spawn and cover ten times the original area', () => {
+  assert.equal(map.width * map.height, 10 * 1080 * 3000)
+  for (const name of ['district_1_branch_2', 'district_5_branch_8', 'district_9_13']) {
+    const destination = map.nodes[name]
+    const route = findPath(map, map.nodes[map.spawn], destination)
+    assert.ok(distance(route.at(-1)!, destination) < 1, name)
+  }
+})
+
+
+test('expanded routes include connected corners', () => {
+  const route = findPath(map, map.nodes.district_1_1, map.nodes.district_1_4)
+  assert.ok(route.some((p) => distance(p, map.nodes.district_1_2) < 1))
+  assert.ok(route.some((p) => distance(p, map.nodes.district_1_3) < 1))
+})

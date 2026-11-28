@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
 const W = 1080
-const H = 2340
+const H = 3000
+const WORLD_H = H * 10
 
 GlobalFonts.registerFromPath(join(here, 'node_modules/@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'), 'Anton')
 GlobalFonts.registerFromPath(join(here, 'node_modules/@expo-google-fonts/oswald/700Bold/Oswald_700Bold.ttf'), 'OswaldBold')
@@ -148,6 +149,10 @@ const NODES = {
   lab_door: [390, 1867],
   office_junction: [540, 2122],
   office_door: [690, 2047],
+  market: [540, 2400],
+  waterfront: [540, 2790],
+  west_hill: [185, 2570],
+  east_hill: [895, 2570],
 }
 const EDGES = [
   ['arena_door', 'plaza_top'],
@@ -160,7 +165,33 @@ const EDGES = [
   ['lab_junction', 'lab_door'],
   ['lab_junction', 'office_junction'],
   ['office_junction', 'office_door'],
+  ['office_junction', 'market'],
+  ['market', 'waterfront'],
+  ['market', 'west_hill'],
+  ['market', 'east_hill'],
 ]
+
+// Street layout is shared by the painting and the walking graph.
+const DISTRICT_ROUTE = [
+  [540, 0], [540, 200], [300, 200], [300, 700], [760, 700],
+  [760, 1200], [300, 1200], [300, 1700], [760, 1700],
+  [760, 2200], [300, 2200], [300, 2700], [540, 2700], [540, 3000],
+]
+const DISTRICT_BRANCHES = [[2, 110, 200], [4, 960, 700], [6, 110, 1200], [8, 960, 1700], [10, 110, 2200], [12, 960, 2700]]
+let previous = 'waterfront'
+for (let tile = 1; tile < 10; tile++) {
+  for (const [i, [x, y]] of DISTRICT_ROUTE.entries()) {
+    const id = `district_${tile}_${i}`
+    NODES[id] = [x, tile * H + y]
+    EDGES.push([previous, id])
+    previous = id
+  }
+  for (const [i, x, y] of DISTRICT_BRANCHES) {
+    const id = `district_${tile}_branch_${i}`
+    NODES[id] = [x, tile * H + y]
+    EDGES.push([`district_${tile}_${i}`, id])
+  }
+}
 
 // ---------------------------------------------------------------- sky and horizon
 
@@ -197,6 +228,16 @@ function ridge(base, peak, color, step) {
 }
 ridge(650, 210, '#a97562', 150)
 ridge(712, 130, '#8d6152', 120)
+
+// Golden Gate silhouette over the bay.
+poly([[0, 690], [1080, 690], [1080, 770], [0, 770]], '#769b9a')
+stroke([[0, 612], [1080, 655]], '#a84e3f', 17)
+for (const x of [115, 355, 785, 1025]) {
+  stroke([[x, 548], [x, 690]], '#a84e3f', 13)
+  stroke([[x - 20, 570], [x + 20, 570]], '#a84e3f', 8)
+}
+stroke([[0, 535], [115, 570], [235, 602], [355, 570], [540, 615], [785, 570], [900, 613], [1025, 570], [1080, 555]], '#b55a48', 6)
+for (let x = 20; x < 1080; x += 45) stroke([[x, 590], [x, 650]], '#b55a48', 2)
 
 // Downtown, washed out by distance.
 for (let x = -30; x < W + 30; ) {
@@ -268,7 +309,7 @@ for (const [color, extra, scale] of [
   g.lineCap = 'round'
   g.lineJoin = 'round'
   g.strokeStyle = color
-  for (const [a, b] of EDGES) {
+  for (const [a, b] of EDGES.filter(([a, b]) => NODES[a][1] < H || NODES[b][1] < H)) {
     g.lineWidth = (isSpur(a, b) ? 62 : 90) * scale + extra
     g.beginPath()
     g.moveTo(...NODES[a])
@@ -277,7 +318,7 @@ for (const [color, extra, scale] of [
   }
   g.restore()
 }
-for (const [a, b] of EDGES) stroke([NODES[a], NODES[b]], '#e9b83f', 5, [24, 26])
+for (const [a, b] of EDGES.filter(([a, b]) => NODES[a][1] < H || NODES[b][1] < H)) stroke([NODES[a], NODES[b]], '#e9b83f', 5, [24, 26])
 
 function crosswalk(x, y) {
   for (let i = -3; i <= 3; i++) {
@@ -450,6 +491,8 @@ const houses = [
   [66, 880, 84, 96, 'hip'], [220, 836, 60, 66, 'hip'], [944, 862, 78, 150, 'flat'], [1046, 975, 92, 96, 'hip'],
   [24, 1130, 76, 66, 'hip'], [880, 1060, 70, 70, 'hip'], [1030, 1190, 92, 170, 'flat'], [-14, 1385, 98, 140, 'flat'],
   [1094, 1520, 84, 90, 'hip'], [-6, 1700, 76, 60, 'hip'], [1092, 1880, 86, 130, 'flat'], [-8, 1975, 92, 88, 'hip'],
+  [80, 2500, 95, 140, 'flat'], [270, 2660, 95, 150, 'flat'], [810, 2660, 95, 150, 'flat'], [1000, 2500, 95, 140, 'flat'],
+  [100, 2890, 95, 150, 'flat'], [300, 2920, 95, 150, 'flat'], [780, 2920, 95, 150, 'flat'], [980, 2890, 95, 150, 'flat'],
   [60, 2250, 110, 70, 'hip'], [330, 2262, 74, 46, 'hip'], [1050, 2255, 120, 92, 'flat'], [790, 2280, 80, 52, 'hip'],
 ]
 for (const [x, y, hw, h, roof] of houses.sort((a, b) => a[1] - b[1])) {
@@ -645,6 +688,15 @@ car(100, 1535, '#d9a63f', -1, 0.9)
 car(330, 2105, '#5f7a42', 1, 1.05)
 car(975, 2165, '#8c4a6a', -1, 1)
 
+// Cable car and rails mark the hill district.
+stroke([[500, 2280], [500, 2900]], '#d0c3a7', 5)
+stroke([[580, 2280], [580, 2900]], '#d0c3a7', 5)
+shadow(540, 2640, 90, 35)
+poly([[468, 2560], [612, 2560], [612, 2650], [468, 2650]], '#9c3d30', 5)
+poly([[458, 2538], [622, 2538], [612, 2560], [468, 2560]], '#ead7ae', 4)
+for (let x = 481; x < 605; x += 31) poly([[x, 2573], [x + 22, 2573], [x + 22, 2615], [x, 2615]], '#a8d4cc', 3)
+lettering('POWELL ST', 540, 2637, 18, CREAM, { ink: 2, shadow: 1 })
+
 // Hydrants and bins for scale.
 for (const [x, y] of [[470, 1010], [612, 1465], [466, 1885], [612, 2185]]) {
   disc(x, y + 4, 16, 8, 'rgba(46,24,8,0.3)')
@@ -689,6 +741,54 @@ g.putImageData(image, 0, 0)
 mkdirSync(join(root, 'assets/city'), { recursive: true })
 writeFileSync(join(root, 'assets/city/city.jpg'), await canvas.encode('jpeg', 90))
 
+// Coastal neighbourhood tile. Artwork and walkways share the same route above.
+const district = createCanvas(W, H)
+const d = district.getContext('2d')
+const sea = d.createLinearGradient(0, 0, W, 0)
+sea.addColorStop(0, '#a49c82'); sea.addColorStop(0.83, '#c3ad8a'); sea.addColorStop(0.84, '#d5c198'); sea.addColorStop(1, '#9fc8c4')
+d.fillStyle = sea; d.fillRect(0, 0, W, H)
+function districtRoad(points, color, width, dash = []) {
+  d.strokeStyle = color; d.lineWidth = width; d.lineCap = 'round'; d.lineJoin = 'round'; d.setLineDash(dash)
+  d.beginPath(); points.forEach(([x, y], i) => i ? d.lineTo(x, y) : d.moveTo(x, y)); d.stroke(); d.setLineDash([])
+}
+const streets = [DISTRICT_ROUTE, ...DISTRICT_BRANCHES.map(([i, x, y]) => [DISTRICT_ROUTE[i], [x, y]])]
+for (const [color, width] of [['#e5d1ae', 150], ['#77777a', 118], ['#777b7c', 104]]) {
+  for (const street of streets) districtRoad(street, color, width)
+}
+for (const street of streets) districtRoad(street, '#f4d17d', 4, [25, 22])
+// Buildings are placed only outside street corridors.
+function nearRoad(x, y) {
+  return streets.some((street) => street.slice(1).some(([bx, by], i) => {
+    const [ax, ay] = street[i]; const dx = bx - ax; const dy = by - ay
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+    return Math.hypot(x - ax - t * dx, y - ay - t * dy) < 145
+  }))
+}
+for (let y = 70; y < H; y += 170) for (let x = 75; x < 960; x += 155) {
+  if (nearRoad(x, y)) continue
+  const w = 95 + Math.floor(rand() * 25), h = 95 + Math.floor(rand() * 25)
+  d.fillStyle = 'rgba(51,46,38,.28)'; d.fillRect(x - w / 2 + 12, y - h / 2 + 15, w, h)
+  d.fillStyle = pick(['#e4d3b9', '#d5b7a0', '#c7c9bc', '#bdada4']); d.fillRect(x - w / 2, y - h / 2, w, h)
+  d.strokeStyle = '#9c9990'; d.lineWidth = 3; d.strokeRect(x - w / 2, y - h / 2, w, h)
+  d.fillStyle = '#aab9b5'; d.fillRect(x - w / 2 + 10, y - h / 2 + 10, w - 20, h - 20)
+  d.fillStyle = '#d1ccc0'; d.fillRect(x - 10, y - 12, 35, 25)
+}
+// Palms and cars add street-level coastal cues without obscuring the route.
+for (let y = 100; y < H; y += 215) {
+  for (const x of [100, 900]) {
+    if (nearRoad(x, y)) continue
+    d.fillStyle = 'rgba(32,45,35,.22)'; d.beginPath(); d.ellipse(x + 15, y + 17, 32, 12, 0, 0, Math.PI * 2); d.fill()
+    d.strokeStyle = '#5f6f4a'; d.lineWidth = 8
+    for (let n = 0; n < 7; n++) { const angle = n * Math.PI * 2 / 7; d.beginPath(); d.moveTo(x, y); d.lineTo(x + Math.cos(angle) * 30, y + Math.sin(angle) * 23); d.stroke() }
+    d.fillStyle = '#80664c'; d.beginPath(); d.arc(x, y, 5, 0, Math.PI * 2); d.fill()
+  }
+}
+for (const [x, y, color] of [[360, 240, '#a85f52'], [720, 850, '#c5d5d5'], [340, 1500, '#e4d0a1'], [720, 1970, '#485d70'], [360, 2450, '#dbab7d']]) {
+  d.fillStyle = 'rgba(0,0,0,.22)'; d.fillRect(x + 4, y + 5, 26, 48)
+  d.fillStyle = color; d.fillRect(x, y, 26, 48); d.fillStyle = '#596a6c'; d.fillRect(x + 4, y + 8, 18, 12)
+}
+writeFileSync(join(root, 'assets/city/district.jpg'), await district.encode('jpeg', 85))
+
 const DOOR_NODE = {
   vc_arena: 'arena_door',
   design_studio: 'design_door',
@@ -706,7 +806,7 @@ const HIT = {
 }
 const map = {
   width: W,
-  height: H,
+  height: WORLD_H,
   spawn: 'spawn',
   nodes: Object.fromEntries(Object.entries(NODES).map(([id, [x, y]]) => [id, { x, y }])),
   edges: EDGES,

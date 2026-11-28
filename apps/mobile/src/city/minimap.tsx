@@ -5,18 +5,20 @@ import { StyleSheet, View } from 'react-native'
 import { SharedValue, useDerivedValue } from 'react-native-reanimated'
 import map from './map.json'
 
-export const MINIMAP_SIZE = 112
+export const MINIMAP_SIZE = 144
 const INK = '#17110b'
 /** Painting pixels to minimap points. */
 const ZOOM = 0.15
 
 export function Minimap({
   image,
+  district,
   x,
   y,
   facing,
 }: {
   image: SkImage
+  district: SkImage | null
   x: SharedValue<number>
   y: SharedValue<number>
   facing: SharedValue<number>
@@ -44,7 +46,10 @@ export function Minimap({
         <Group clip={shapes.clip}>
           <Circle cx={r} cy={r} r={r} color="#8d6e48" />
           <Group transform={world}>
-            <Image image={image} x={0} y={0} width={map.width} height={map.height} />
+            <Image image={image} x={0} y={0} width={map.width} height={3000} />
+            {district ? Array.from({ length: map.height / 3000 - 1 }, (_, i) => (
+              <Image key={i} image={district} x={0} y={(i + 1) * 3000} width={map.width} height={3000} />
+            )) : null}
             {map.buildings.map((building) => (
               <Group key={building.id}>
                 <Circle cx={building.center.x} cy={building.center.y + 60} r={50} color={INK} />
