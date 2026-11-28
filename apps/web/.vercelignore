@@ -1,0 +1,6 @@
+.data
+.env
+.env.*
+.next
+node_modules
+tsconfig.tsbuildinfo

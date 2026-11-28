@@ -86,6 +86,17 @@ async function main() {
   assert.equal(first.outcome, "matched");
   assert.equal(first.points, 1);
 
+  // 6. A run without the start key can still ask, but spends nothing.
+  delete process.env.BYTE_DAILY_BUDGET;
+  await db().update("campaigns", { kind: "bounty" }, { ends_at: new Date(0).toISOString() });
+  const spends = (await db().find("bounty_spend")).length;
+  ({ run } = await engine.startRun("stranger", false));
+  run = await engine.go(run, run.state.duels[0].building);
+  run = await engine.askHumans(run, "a", () => assert.fail("nothing to defer"));
+  assert.equal(run.state.waiting?.bounty.status, "failed");
+  assert.equal(run.state.budget, run.state.runBudget);
+  assert.equal((await db().find("bounty_spend")).length, spends, "no spend recorded");
+
   rmSync(process.env.DATA_FILE!, { force: true });
   console.log("byte rules: all checks passed");
 }

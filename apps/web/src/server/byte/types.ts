@@ -58,6 +58,8 @@ export interface RunState {
   finished: boolean;
   status: "playing" | "won" | "lost";
   lastEvent: string;
+  /** False when the run was started without the configured start key: it cannot pay bounties. */
+  sponsored?: boolean;
 }
 
 type DuelCard = Omit<Card, "imageUrl">;

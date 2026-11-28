@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Founder Arena: results", robots: { i
 
 export default function Page({ params }: PageProps<"/results/[campaign]">) {
   return (
-    <Suspense fallback={<main className="min-h-dvh bg-[#07031a]" />}>
+    <Suspense fallback={<main className="min-h-dvh bg-[#393a2c]" />}>
       {params.then(({ campaign }) => (
         <Results campaign={campaign} />
       ))}

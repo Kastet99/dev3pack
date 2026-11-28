@@ -30,11 +30,18 @@ if [ -z "$token" ] && [ -f "$env_file" ]; then
 fi
 [ -n "$token" ] || { echo "set BYTE_UPLOAD_TOKEN in apps/web/.env.local" >&2; exit 1; }
 
-doc=$(sed "s#https://REPLACE-WITH-PUBLIC-HOST#$host#g" "$dir/founder-arena.md")
+# Optional: lets runs started from this document spend the agent wallet (see BYTE_START_KEY).
+start_key=""
+if [ -f "$env_file" ]; then
+  start_key=$(sed -n 's/^BYTE_START_KEY=//p' "$env_file" | tail -1 | tr -cd 'A-Za-z0-9_-')
+fi
+doc=$(sed -e "s#https://REPLACE-WITH-PUBLIC-HOST#$host#g" -e "s#REPLACE-START-KEY#$start_key#g" "$dir/founder-arena.md")
 payload=$(jq -n --arg t "$doc" '{text:$t, name:"Founder Arena"}')
 api=https://app.bytearena.fun/api/my-games
 case "$cmd" in
-  preview) url="$api/preview" ;;
+  preview) url="$api/preview"
+    # A preview needs no real key.
+    payload=$(printf '%s' "$payload" | { [ -n "$start_key" ] && sed "s#$start_key#preview#g" || cat; }) ;;
   save) url="$api" ;;
   update) url="$api/${3:?game id required}"; payload=$(jq -n --arg t "$doc" '{text:$t}') ;;
   *) echo "unknown command: $cmd" >&2; exit 2 ;;

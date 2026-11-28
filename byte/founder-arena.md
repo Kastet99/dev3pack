@@ -32,7 +32,7 @@ Walking in, what makes each card strong or weak, the moment you spend money to a
     "start": {
       "method": "POST",
       "path": "/api/byte/runs",
-      "body": { "callsign": "{{callsign}}" },
+      "body": { "callsign": "{{callsign}}", "token": "REPLACE-START-KEY" },
       "save": { "apiKey": "apiKey", "runId": "runId" }
     },
     "auth": { "header": "Authorization", "value": "Bearer {{apiKey}}" },

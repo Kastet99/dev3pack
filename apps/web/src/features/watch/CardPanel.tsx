@@ -24,7 +24,7 @@ export function CardPanel({ side, card, result }: { side: Side; card: Card; resu
       <div className={styles.art}>
         <div
           className={styles.artFallback}
-          style={{ background: `linear-gradient(135deg, hsl(${h} 85% 38%), hsl(${(h + 70) % 360} 90% 14%))` }}
+          style={{ filter: `hue-rotate(${(h % 50) - 25}deg)` }}
         >
           <span>{card.name.slice(0, 1).toUpperCase()}</span>
         </div>
@@ -40,6 +40,7 @@ export function CardPanel({ side, card, result }: { side: Side; card: Card; resu
         )}
         <b className={styles.sideTag}>{side.toUpperCase()}</b>
         {result?.byte && <b className={styles.byteTag}>BYTE LEANED HERE</b>}
+        {result?.winner && <b className={styles.pickTag}>CROWD PICK</b>}
       </div>
       <div className={styles.cardBody}>
         <h2>{card.name}</h2>

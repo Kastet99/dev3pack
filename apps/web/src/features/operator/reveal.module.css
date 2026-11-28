@@ -5,10 +5,10 @@
   gap: 0.5rem;
   overflow: hidden;
   padding: 0 1rem 1rem;
-  border: 2px solid #ff3df2;
-  border-radius: 1rem;
-  background: #0e072c;
-  box-shadow: 0 0 1.5rem rgb(255 61 242 / 45%);
+  border: 3px solid #25221d;
+  background: #f6ead0;
+  color: #25221d;
+  box-shadow: 6px 6px 0 #1f211b;
 }
 .scanning {
   position: relative;
@@ -22,8 +22,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: #27f5ff;
-  box-shadow: 0 0 1.2rem #27f5ff;
+  background: #c4573a;
   animation: scan 1.4s ease-in-out infinite alternate;
 }
 .art {
@@ -31,7 +30,9 @@
   aspect-ratio: 16 / 10;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #5b1a9c, #0b3d5c);
+  border-bottom: 3px solid #25221d;
+  background: repeating-conic-gradient(from 0deg at 50% 100%, #ffffff1c 0 7deg, transparent 7deg 15deg), #47776e;
+  color: #fff9e9;
 }
 .art img {
   width: 100%;
@@ -43,8 +44,10 @@
   font-size: 4rem;
 }
 .card h3 {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 1.7rem;
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .card ul {
   display: flex;
@@ -53,12 +56,13 @@
 }
 .card li {
   padding: 0.1rem 0.6rem;
-  border: 1px solid rgb(255 61 242 / 60%);
-  border-radius: 99rem;
+  border: 2px solid #25221d;
+  background: #fff7e2;
   font-size: 0.85rem;
+  font-weight: 700;
 }
 .card small {
-  color: #a79fd6;
+  color: #5d5444;
 }
 .part {
   animation: land 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both;

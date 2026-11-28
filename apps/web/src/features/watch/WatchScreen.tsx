@@ -5,6 +5,7 @@ import type { Side } from "@/contracts/api";
 import type { WatchDuel, WatchView } from "@/server/byte/types";
 import { CardPanel } from "./CardPanel";
 import { City } from "./City";
+import { Scene } from "./Scene";
 import styles from "./watch.module.css";
 
 const POLL_MS = 1500;
@@ -88,7 +89,9 @@ export function WatchScreen({ runId }: { runId: string }) {
     return (
       <main className={styles.screen}>
         <div className={styles.loading}>
-          <h1>FOUNDER ARENA</h1>
+          <h1>
+            FOUNDER <span>ARENA</span>
+          </h1>
           <p>{problem ?? "Connecting to the run…"}</p>
         </div>
       </main>
@@ -102,12 +105,14 @@ export function WatchScreen({ runId }: { runId: string }) {
 
   return (
     <main className={styles.screen}>
-      <div className={styles.sky} />
+      <Scene />
 
       <header className={styles.hud}>
         <div className={styles.brand}>
-          <h1>FOUNDER ARENA</h1>
-          <span className={view.finished ? styles.done : styles.live}>{view.finished ? "FINAL" : "● LIVE"}</span>
+          <h1>
+            FOUNDER <span>ARENA</span>
+          </h1>
+          <span className={view.finished ? styles.done : styles.live}>{view.finished ? "FINAL" : "LIVE"}</span>
           <span className={styles.chip}>{view.callsign}</span>
           <span className={styles.chip}>Solana devnet</span>
           {view.fixtureData && <span className={styles.warning}>DEV FIXTURE DATA</span>}
@@ -194,7 +199,8 @@ export function WatchScreen({ runId }: { runId: string }) {
               {view.status === "won" ? "BYTE WINS" : "BYTE FALLS SHORT"}
             </strong>
             <span>
-              {view.score} points · {view.duelsPlayed} duels · {view.bounties.length} bounties
+              {view.score} points · {view.duelsPlayed} duels · {view.bounties.length}{" "}
+              {view.bounties.length === 1 ? "bounty" : "bounties"}
             </span>
           </div>
         )}

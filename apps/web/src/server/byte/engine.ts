@@ -241,7 +241,7 @@ async function publish(runId: string, outcome: Outcome): Promise<void> {
 
 // ---------- Moves ----------
 
-export async function startRun(callsign: string): Promise<{ run: Run; apiKey: string }> {
+export async function startRun(callsign: string, sponsored = true): Promise<{ run: Run; apiKey: string }> {
   const config = byteConfig();
   const duels = await pickDuels();
   if (!duels.length) throw new HttpError(503, "no duels available yet");
@@ -258,6 +258,7 @@ export async function startRun(callsign: string): Promise<{ run: Run; apiKey: st
     score: 0,
     finished: false,
     status: "playing",
+    sponsored,
     lastEvent: `${callsign} steps into Founder Arena with ${usdc(config.runBudget)} USDC to spend on human opinions. ${
       duels.length
     } duels are waiting.`,
@@ -316,7 +317,8 @@ export async function askHumans(run: Run, lean: Side, defer: (work: Promise<unkn
   }
   const duel = run.state.duels[run.state.current!];
   const votes = o.votes!;
-  const cost = o.reuse ? BigInt(0) : config.bountyCost;
+  const unpaid = !o.reuse && run.state.sponsored === false;
+  const cost = o.reuse || unpaid ? BigInt(0) : config.bountyCost;
   const needed = Math.max(config.votesNeeded, votes.total + 1);
 
   // Reserve the money and record the wait before touching the chain: a second call
@@ -329,13 +331,19 @@ export async function askHumans(run: Run, lean: Side, defer: (work: Promise<unkn
       votesAtAsk: votes.total,
       checksLeft: config.maxChecks,
       lean,
-      bounty: o.reuse ?? { status: "creating", spent: cost.toString(), reward: config.reward.toString(), campaignAddress: null, signature: null },
+      bounty:
+        o.reuse ??
+        (unpaid
+          ? failedBounty
+          : { status: "creating", spent: cost.toString(), reward: config.reward.toString(), campaignAddress: null, signature: null }),
     };
     s.lastEvent = o.reuse
       ? `Byte asks humans to judge this duel. A bounty of ${usdc(o.reuse.reward!)} USDC per voter is already open.`
-      : `Byte asks humans and is funding a bounty of ${usdc(cost)} USDC from its own wallet.`;
+      : unpaid
+        ? "Byte asks humans. This is a practice run, so no bounty is paid."
+        : `Byte asks humans and is funding a bounty of ${usdc(cost)} USDC from its own wallet.`;
   });
-  if (o.reuse) return reserved;
+  if (o.reuse || unpaid) return reserved;
 
   const work = createBounty(run.row.id, duel.questId, BigInt(run.state.budget)).then((bounty) =>
     recordBounty(run.row.id, duel.questId, cost, bounty),
