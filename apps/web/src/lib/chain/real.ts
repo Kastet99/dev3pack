@@ -71,8 +71,10 @@ export function realChain(config: ChainConfig = loadConfig()): ChainApi {
     return balanceOf(vault);
   }
 
-  async function newCampaign(terms: { creator: PublicKey; reward: bigint; maxClaims: number; endsAt: number }) {
-    const id = randomBytes(16);
+  async function newCampaign(
+    terms: { creator: PublicKey; reward: bigint; maxClaims: number; endsAt: number },
+    id: Buffer = randomBytes(16),
+  ) {
     const campaign = arena.campaignAddress(id);
     const instruction = await arena.createCampaign({
       ...terms,
@@ -196,6 +198,88 @@ export function realChain(config: ChainConfig = loadConfig()): ChainApi {
         campaignAddress: campaign.toBase58(),
         vaultAddress: vault.toBase58(),
       };
+    },
+
+    async paymentAddress() {
+      const account = tokenAccount(mint, operator.publicKey);
+      if (!(await connection.getAccountInfo(account))) {
+        await sendInstructions(
+          connection,
+          [
+            ...computeBudget(FORWARD_UNITS),
+            createAssociatedTokenAccountIdempotentInstruction(operator.publicKey, account, operator.publicKey, mint),
+          ],
+          [operator],
+        );
+      }
+      return operator.publicKey.toBase58();
+    },
+
+    async fundCampaign({ id, creator, reward, maxClaims, endsAt }) {
+      const address = arena.campaignAddress(id);
+      const existing = async () => {
+        if (!(await connection.getAccountInfo(address))) return null;
+        const history = await connection.getSignaturesForAddress(address, { limit: 1000 }, "confirmed");
+        // Newest first; the oldest successful one created the campaign.
+        const signature = history.findLast((entry) => !entry.err)?.signature;
+        if (!signature) throw new Error("campaign exists but its transaction is not visible yet");
+        return {
+          campaignAddress: address.toBase58(),
+          vaultAddress: tokenAccount(mint, address).toBase58(),
+          signature,
+        };
+      };
+      const done = await existing();
+      if (done) return done;
+
+      checkTerms(reward, maxClaims, endsAt);
+      const { vault, instruction } = await newCampaign(
+        { creator: new PublicKey(creator), reward, maxClaims, endsAt },
+        id,
+      );
+      const { decimals } = await getMint(connection, mint);
+      const source = tokenAccount(mint, operator.publicKey);
+      try {
+        const signature = await sendInstructions(
+          connection,
+          [
+            ...computeBudget(CREATE_UNITS),
+            instruction,
+            createTransferCheckedInstruction(source, mint, vault, operator.publicKey, reward * BigInt(maxClaims), decimals),
+          ],
+          [operator],
+        );
+        return { campaignAddress: address.toBase58(), vaultAddress: vault.toBase58(), signature };
+      } catch (error) {
+        // A parallel call may have created it first.
+        const raced = await existing();
+        if (raced) return raced;
+        throw error;
+      }
+    },
+
+    async refundCampaign(campaignAddress) {
+      const campaign = new PublicKey(campaignAddress);
+      const account = await arena.fetchCampaign(campaign);
+      if (account.endsAt > now()) return null;
+      const amount = await balanceOf(tokenAccount(account.mint, campaign));
+      if (amount === BigInt(0)) return null;
+      const signature = await sendInstructions(
+        connection,
+        [
+          ...computeBudget(CLAIM_UNITS),
+          // The creator may have closed their token account since paying.
+          createAssociatedTokenAccountIdempotentInstruction(
+            operator.publicKey,
+            tokenAccount(account.mint, account.creator),
+            account.creator,
+            account.mint,
+          ),
+          await arena.closeCampaign({ campaign, mint: account.mint, creator: account.creator }),
+        ],
+        [operator],
+      );
+      return { signature, amount };
     },
 
     async receiptsOf(wallet) {

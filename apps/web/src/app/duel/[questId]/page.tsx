@@ -28,7 +28,22 @@ async function Duel({ params }: { params: Promise<{ questId: string }> }) {
             <h3 className="text-xl font-black">
               {i === 0 ? "A" : "B"} · {cards.get(id)!.name}
             </h3>
+            {cards.get(id)!.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={cards.get(id)!.imageUrl!}
+                alt={cards.get(id)!.description || cards.get(id)!.name}
+                referrerPolicy="no-referrer"
+                className="my-2 w-full border-2 border-[#25221d] bg-white object-contain"
+              />
+            )}
             <p className="font-semibold">{cards.get(id)!.oneLiner}</p>
+            <p>{cards.get(id)!.description}</p>
+            <ul className="list-disc pl-5">
+              {cards.get(id)!.claims.map((claim) => (
+                <li key={claim}>{claim}</li>
+              ))}
+            </ul>
           </article>
         ))}
       </div>

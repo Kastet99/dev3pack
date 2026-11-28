@@ -12,7 +12,7 @@ import { db, UniqueViolation, type TableName, type Tables } from "./db";
 import { explorerTx } from "./explorer";
 import { HttpError, walletAddress } from "./http";
 
-const text = (max: number) =>
+export const text = (max: number) =>
   z
     .string()
     // Control and invisible formatting characters have no place on a card.
@@ -142,7 +142,7 @@ async function publish(orderId: string, order: Order, signature: string) {
       claims: c.claims,
       image_url: null,
       description: c.description,
-      source_url: agentSource(c.url, orderId, side),
+      source_url: agentSource(c.url, order.questId, side),
       opt_in: true,
       is_fixture: false,
       created_at: now,

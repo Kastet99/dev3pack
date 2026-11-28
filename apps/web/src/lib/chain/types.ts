@@ -57,6 +57,24 @@ export interface ChainApi {
     endsAt: number;
   }): Promise<{ txBase64: string; messageHash: string; campaignAddress: string; vaultAddress: string }>;
 
+  /** The operator's wallet, ready to receive tokens: where x402 payments land. */
+  paymentAddress(): Promise<string>;
+
+  /**
+   * Creates campaign `id` and funds it from the operator in one transaction, for money already
+   * received. Leftovers return to `creator`. Safe to repeat: an existing campaign is returned as is.
+   */
+  fundCampaign(input: {
+    id: Buffer; // 16 bytes
+    creator: string;
+    reward: bigint;
+    maxClaims: number;
+    endsAt: number;
+  }): Promise<{ campaignAddress: string; vaultAddress: string; signature: string }>;
+
+  /** Sends whatever is left in an ended campaign back to its creator. Null if there is nothing. */
+  refundCampaign(campaignAddress: string): Promise<{ signature: string; amount: bigint } | null>;
+
   /** Every reward receipt the program holds for this wallet. */
   receiptsOf(wallet: string): Promise<ReceiptInfo[]>;
 
