@@ -1,0 +1,30 @@
+.DS_Store
+node_modules/
+.next/
+.vercel/
+.expo/
+target/
+test-ledger/
+.gstack/
+
+# secrets
+.env
+.env.*
+!.env.example
+chain/keys/
+*keypair*.json
+*.keystore
+*.jks
+
+# build output
+*.apk
+*.aab
+
+# generated
+*.tsbuildinfo
+next-env.d.ts
+.data/
+dist/
+.gradle-build.log
+.kotlin/
+.anchor/

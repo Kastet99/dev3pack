@@ -1,0 +1,234 @@
+{
+  "width": 1080,
+  "height": 2340,
+  "spawn": "spawn",
+  "nodes": {
+    "plaza_top": {
+      "x": 540,
+      "y": 975
+    },
+    "arena_door": {
+      "x": 540,
+      "y": 905
+    },
+    "design_junction": {
+      "x": 540,
+      "y": 1412
+    },
+    "design_door": {
+      "x": 390,
+      "y": 1337
+    },
+    "byte_junction": {
+      "x": 540,
+      "y": 1642
+    },
+    "byte_door": {
+      "x": 690,
+      "y": 1567
+    },
+    "spawn": {
+      "x": 540,
+      "y": 1780
+    },
+    "lab_junction": {
+      "x": 540,
+      "y": 1942
+    },
+    "lab_door": {
+      "x": 390,
+      "y": 1867
+    },
+    "office_junction": {
+      "x": 540,
+      "y": 2122
+    },
+    "office_door": {
+      "x": 690,
+      "y": 2047
+    }
+  },
+  "edges": [
+    [
+      "arena_door",
+      "plaza_top"
+    ],
+    [
+      "plaza_top",
+      "design_junction"
+    ],
+    [
+      "design_junction",
+      "design_door"
+    ],
+    [
+      "design_junction",
+      "byte_junction"
+    ],
+    [
+      "byte_junction",
+      "byte_door"
+    ],
+    [
+      "byte_junction",
+      "spawn"
+    ],
+    [
+      "spawn",
+      "lab_junction"
+    ],
+    [
+      "lab_junction",
+      "lab_door"
+    ],
+    [
+      "lab_junction",
+      "office_junction"
+    ],
+    [
+      "office_junction",
+      "office_door"
+    ]
+  ],
+  "buildings": [
+    {
+      "id": "vc_arena",
+      "label": "VC ARENA",
+      "color": "#ffb938",
+      "locked": false,
+      "door": "arena_door",
+      "center": {
+        "x": 540,
+        "y": 600
+      },
+      "hit": {
+        "x": 220,
+        "y": 330,
+        "w": 640,
+        "h": 570
+      },
+      "sign": {
+        "x": 540,
+        "y": 732,
+        "w": 318,
+        "h": 70
+      }
+    },
+    {
+      "id": "design_studio",
+      "label": "DESIGN STUDIO",
+      "color": "#ff3fd0",
+      "locked": false,
+      "door": "design_door",
+      "center": {
+        "x": 255,
+        "y": 1170
+      },
+      "hit": {
+        "x": 15,
+        "y": 880,
+        "w": 480,
+        "h": 500
+      },
+      "sign": {
+        "x": 267,
+        "y": 1037,
+        "w": 359,
+        "h": 61
+      }
+    },
+    {
+      "id": "byte_studio",
+      "label": "BYTE STUDIO",
+      "color": "#35e8ff",
+      "locked": false,
+      "door": "byte_door",
+      "center": {
+        "x": 825,
+        "y": 1400
+      },
+      "hit": {
+        "x": 585,
+        "y": 960,
+        "w": 480,
+        "h": 650
+      },
+      "sign": {
+        "x": 807,
+        "y": 1229,
+        "w": 325,
+        "h": 62
+      }
+    },
+    {
+      "id": "product_lab",
+      "label": "PRODUCT LAB",
+      "color": "#9dff6a",
+      "locked": true,
+      "door": "lab_door",
+      "center": {
+        "x": 255,
+        "y": 1710
+      },
+      "hit": {
+        "x": 20,
+        "y": 1520,
+        "w": 470,
+        "h": 395
+      },
+      "sign": {
+        "x": 255,
+        "y": 1542,
+        "w": 314,
+        "h": 58
+      }
+    },
+    {
+      "id": "office",
+      "label": "OFFICE",
+      "color": "#8f9bff",
+      "locked": true,
+      "door": "office_door",
+      "center": {
+        "x": 825,
+        "y": 1895
+      },
+      "hit": {
+        "x": 590,
+        "y": 1650,
+        "w": 470,
+        "h": 440
+      },
+      "sign": {
+        "x": 805,
+        "y": 1749,
+        "w": 176,
+        "h": 58
+      }
+    }
+  ],
+  "flicker": [
+    {
+      "x": 347,
+      "y": 895,
+      "r": 90,
+      "color": "#ff3fd0"
+    },
+    {
+      "x": 887,
+      "y": 1053,
+      "r": 70,
+      "color": "#ff3b6b"
+    }
+  ],
+  "searchlights": [
+    {
+      "x": 320,
+      "y": 640
+    },
+    {
+      "x": 760,
+      "y": 640
+    }
+  ]
+}

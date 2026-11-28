@@ -1,0 +1,15 @@
+{
+  "name": "founder-arena-asset-tools",
+  "private": true,
+  "description": "Offline generators for the city painting and sound assets. Not part of the app bundle.",
+  "type": "module",
+  "scripts": {
+    "city": "node paint-city.mjs",
+    "audio": "node synth-audio.mjs",
+    "voice": "node generate-voice.mjs"
+  },
+  "dependencies": {
+    "@expo-google-fonts/orbitron": "^0.4.0",
+    "@napi-rs/canvas": "^0.1.80"
+  }
+}

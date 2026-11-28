@@ -1,0 +1,22 @@
+skip_local_validator = true
+
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+arena = "7eBjtg2vFwWPhCKpc76Wdz292iY1zLJM8SbjQwJEJrsT"
+
+[programs.devnet]
+arena = "7eBjtg2vFwWPhCKpc76Wdz292iY1zLJM8SbjQwJEJrsT"
+
+[provider]
+cluster = "devnet"
+wallet = "keys/deployer.json"
+
+[scripts]
+test = "cargo test"
+
+[hooks]
