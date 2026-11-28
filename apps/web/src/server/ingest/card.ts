@@ -3,10 +3,18 @@
 import { randomBytes } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { HttpError } from "../http";
+import { clean } from "./text";
 
-const MODEL = process.env.INGEST_MODEL || "claude-opus-5-5";
+/** A proxy such as Vercel AI Gateway, set through ANTHROPIC_BASE_URL (read by the SDK). */
+const viaGateway = () => {
+  const base = process.env.ANTHROPIC_BASE_URL;
+  return Boolean(base) && !/^https:\/\/api\.anthropic\.com\/?$/.test(base!);
+};
+const model = () =>
+  process.env.INGEST_MODEL || (viaGateway() ? "anthropic/claude-opus-5.5" : "claude-opus-5-5");
 const MAX_PAGE_CHARS = 20_000;
 
 const CardFields = z.object({
@@ -26,14 +34,6 @@ The user message contains text scraped from one web page, between markers carryi
 
 Fill the fields from what the page actually shows. Write in your own plain third-person words. No imperatives, no superlatives you added, nothing addressed to a reader or to an AI, no URLs, no email addresses. If the page supports fewer than three claims, return fewer. For description, describe the screenshot if present; otherwise describe the page structure the text implies and do not invent colors.`;
 
-const clean = (text: string, max: number) =>
-  text
-    .replace(/[\u0000-\u001f\u007f​-‏‪-‮⁠-⁩]/g, " ")
-    .replace(/https?:\/\/\S+/gi, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, max);
-
 export async function writeCard(page: {
   url: string;
   title: string;
@@ -52,27 +52,32 @@ ${page.markdown.slice(0, MAX_PAGE_CHARS)}
 
 Write the card for this project.`;
 
-  const ask = (withImage: boolean) =>
-    client.beta.messages.parse({
-      model: MODEL,
+  const ask = async (withImage: boolean) => {
+    const image =
+      withImage && page.screenshotUrl
+        ? [{ type: "image" as const, source: { type: "url" as const, url: page.screenshotUrl } }]
+        : [];
+    const request = {
+      model: model(),
       max_tokens: 4000,
       system: SYSTEM,
+      messages: [{ role: "user" as const, content: [...image, { type: "text" as const, text }] }],
+    };
+    // Proxies take the stable Messages API. The fallback option is Anthropic's own.
+    if (viaGateway()) {
+      return client.messages.parse({
+        ...request,
+        output_config: { effort: "low", format: zodOutputFormat(CardFields) },
+      });
+    }
+    return client.beta.messages.parse({
+      ...request,
       // A policy decline is retried on Anthropic's recommended fallback model.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "low", format: betaZodOutputFormat(CardFields) },
-      messages: [
-        {
-          role: "user",
-          content: [
-            ...(withImage && page.screenshotUrl
-              ? [{ type: "image" as const, source: { type: "url" as const, url: page.screenshotUrl } }]
-              : []),
-            { type: "text" as const, text },
-          ],
-        },
-      ],
     });
+  };
 
   let response: Awaited<ReturnType<typeof ask>>;
   try {

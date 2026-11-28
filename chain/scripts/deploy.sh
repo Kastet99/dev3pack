@@ -12,12 +12,23 @@ deployer=keys/deployer.json
 [ -f keys/buffer.json ] || solana-keygen new --silent --no-bip39-passphrase -o keys/buffer.json >/dev/null
 chmod 600 keys/buffer.json
 
-solana program deploy target/deploy/arena.so \
-  --url "$url" \
-  --keypair "$deployer" --fee-payer "$deployer" --upgrade-authority "$deployer" \
-  --program-id keys/arena-program.json \
-  --buffer keys/buffer.json \
-  --use-rpc --with-compute-unit-price 10000 --max-sign-attempts 30
+# Writes go straight to validators (TPU): the public RPC rate-limits them (HTTP 429).
+# A deploy resumes from the buffer, so it is retried with a growing pause.
+deploy() {
+  solana program deploy target/deploy/arena.so \
+    --url "$url" \
+    --keypair "$deployer" --fee-payer "$deployer" --upgrade-authority "$deployer" \
+    --program-id keys/arena-program.json \
+    --buffer keys/buffer.json \
+    --with-compute-unit-price 10000 --max-sign-attempts 30
+}
+attempt=1
+until deploy; do
+  [ "$attempt" -lt 6 ] || { echo "deploy failed after $attempt attempts; run again to resume" >&2; exit 1; }
+  echo "attempt $attempt failed; retrying in $((attempt * 30))s" >&2
+  sleep $((attempt * 30))
+  attempt=$((attempt + 1))
+done
 
 # The server pays claim fees and rent from the operator wallet.
 operator=$(solana-keygen pubkey keys/operator.json)

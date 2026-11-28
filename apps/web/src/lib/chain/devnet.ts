@@ -4,6 +4,7 @@
 //   node_modules/.bin/jiti src/lib/chain/devnet.ts smoke
 //   node_modules/.bin/jiti src/lib/chain/devnet.ts fund <campaign> <amount> [operator|agent]
 //   node_modules/.bin/jiti src/lib/chain/devnet.ts close <campaign>
+//   node_modules/.bin/jiti src/lib/chain/devnet.ts send <wallet> <amount>   (operator's tokens, to a test wallet)
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -109,6 +110,26 @@ async function main() {
     const amount = baseUnits(args[1], (await getMint(connection, mint)).decimals);
     const from = args[2] === "agent" ? config.agent() : operator;
     console.log(explorer(`tx/${await fund(campaign, amount, from, mint)}`));
+  } else if (command === "send" && args.length === 2) {
+    const owner = new PublicKey(args[0]);
+    const { decimals } = await getMint(connection, config.mint);
+    const destination = tokenAccount(config.mint, owner);
+    const signature = await sendInstructions(
+      connection,
+      [
+        createAssociatedTokenAccountIdempotentInstruction(operator.publicKey, destination, owner, config.mint),
+        createTransferCheckedInstruction(
+          tokenAccount(config.mint, operator.publicKey),
+          config.mint,
+          destination,
+          operator.publicKey,
+          baseUnits(args[1], decimals),
+          decimals,
+        ),
+      ],
+      [operator],
+    );
+    console.log(explorer(`tx/${signature}`));
   } else if (command === "close" && args.length === 1) {
     const arena = arenaClient(connection, programId);
     const campaign = new PublicKey(args[0]);
@@ -123,7 +144,7 @@ async function main() {
     );
     console.log(explorer(`tx/${signature}`));
   } else {
-    throw new Error("usage: status | pda | smoke | fund <campaign> <amount> [operator|agent] | close <campaign>");
+    throw new Error("usage: status | pda | smoke | fund <campaign> <amount> [operator|agent] | close <campaign> | send <wallet> <amount>");
   }
 }
 

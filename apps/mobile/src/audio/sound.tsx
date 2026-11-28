@@ -1,8 +1,7 @@
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio'
-import * as Speech from 'expo-speech'
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useRef } from 'react'
 import { AppState } from 'react-native'
-import { ANNOUNCER, VoiceLine } from './announcer'
+import type { VoiceLine } from './announcer'
 import { VOICE_FILES } from './voice-manifest'
 
 const EFFECTS = {
@@ -88,23 +87,19 @@ export function SoundProvider({ muted, children }: PropsWithChildren<{ muted: bo
       },
       announce(line) {
         if (silent()) return
-        duckFor(3200)
-        const file = VOICE_FILES[line]
-        if (file) {
-          start(`voice:${line}`, file, 1)
-        } else {
-          // No recorded announcer yet: the device speech engine stands in.
-          attempt(() => {
-            void Speech.stop()
-            Speech.speak(ANNOUNCER[line], { language: 'en-US', rate: 1.04, pitch: 0.82 })
-          })
-        }
+        duckFor(3000)
+        // One announcer at a time: a new line cuts off the previous one.
+        attempt(() =>
+          players.current.forEach((p, key) => {
+            if (key.startsWith('voice:')) p.pause()
+          }),
+        )
+        start(`voice:${line}`, VOICE_FILES[line], 1)
       },
       hush(hushed) {
         state.current.hushed = hushed
         attempt(() => {
           if (hushed) {
-            void Speech.stop()
             players.current.forEach((p) => p.pause())
             music.current?.pause()
           } else if (!state.current.muted) {
@@ -117,7 +112,8 @@ export function SoundProvider({ muted, children }: PropsWithChildren<{ muted: bo
 
   useEffect(() => {
     const cache = players.current
-    setAudioModeAsync({ interruptionMode: 'mixWithOthers', playsInSilentMode: false }).catch(console.warn)
+    // Games play on the media volume even with the ringer silenced; the app has its own mute.
+    setAudioModeAsync({ interruptionMode: 'mixWithOthers', playsInSilentMode: true }).catch(console.warn)
     attempt(() => {
       const loop = createAudioPlayer(MUSIC)
       loop.loop = true
@@ -145,7 +141,6 @@ export function SoundProvider({ muted, children }: PropsWithChildren<{ muted: bo
     state.current.muted = muted
     attempt(() => {
       if (muted) {
-        void Speech.stop()
         players.current.forEach((p) => p.pause())
         music.current?.pause()
       } else if (AppState.currentState === 'active') {

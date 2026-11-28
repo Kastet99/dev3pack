@@ -73,11 +73,11 @@ export const usdc = (base: string | null) => (base === null ? "—" : (Number(ba
 export const explorer = (kind: "tx" | "address", value: string) =>
   `https://explorer.solana.com/${kind}/${encodeURIComponent(value)}?cluster=devnet`;
 
-export const page = "min-h-dvh bg-[#07031a] px-4 py-6 text-[#f4f1ff] sm:px-8";
-export const panel = "flex flex-col gap-3 rounded-2xl border border-white/15 bg-[#110a33] p-5";
-export const label = "text-xs uppercase tracking-widest text-[#a79fd6]";
+export const page = "min-h-dvh bg-[#393a2c] px-4 py-6 text-[#f8f2df] sm:px-8";
+export const panel = "flex flex-col gap-3 rounded-sm border-2 border-[#1f211b] bg-[#555445] p-5 shadow-[4px_4px_0_#24251d]";
+export const label = "text-xs uppercase tracking-widest text-[#ded2ad]";
 export const input =
-  "w-full rounded-lg border border-white/20 bg-[#07031a] px-3 py-2 text-sm outline-none focus:border-[#27f5ff]";
+  "w-full rounded-sm border-2 border-[#292b22] bg-[#34362b] px-3 py-2 text-sm outline-none focus:border-[#e2b765]";
 export const button =
-  "self-start rounded-lg bg-[#ff3df2] px-4 py-2 text-sm font-bold text-[#1c0022] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
-export const link = "text-[#27f5ff] underline";
+  "self-start rounded-sm border-2 border-[#24251d] bg-[#e2b765] px-4 py-2 text-sm font-bold text-[#24251d] shadow-[3px_3px_0_#24251d] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
+export const link = "text-[#f4ce82] underline";

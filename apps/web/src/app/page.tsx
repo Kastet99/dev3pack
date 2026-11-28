@@ -2,18 +2,25 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-[#07031a] px-6 text-center text-[#f4f1ff]">
-      <h1 className="text-4xl font-bold tracking-widest [text-shadow:0_0_0.4em_#ff3df2] sm:text-6xl">FOUNDER ARENA</h1>
-      <p className="max-w-xl text-lg">
-        Real people judge real startup projects, an AI judges them too, and when it wants a human opinion it pays for
-        one on Solana.
-      </p>
-      <p className="max-w-xl text-sm text-[#a79fd6]">
-        Hackathon build on Solana devnet. No real money. Rewards pay for taking part, never for agreeing with others.
-      </p>
-      <Link href="/operator" className="rounded-lg bg-[#ff3df2] px-5 py-2 font-bold text-[#1c0022]">
-        Founder console
-      </Link>
+    <main className="arena-home">
+      <div className="arena-sun" aria-hidden="true" />
+      <div className="arena-skyline" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
+      <header className="arena-nav">
+        <Link href="/" className="arena-brand">FOUNDER<span>ARENA</span></Link>
+        <div className="arena-nav-right"><span className="arena-live"><b /> DEVNET IS LIVE</span><Link href="/operator">OPERATOR CONSOLE ↗</Link></div>
+      </header>
+      <div className="arena-content">
+        <div className="arena-eyebrow">✦ &nbsp; WELCOME TO THE NEIGHBORHOOD &nbsp; ✦</div>
+        <h1>YOUR IDEA.<br /><em>THE STREETS</em><br />WILL DECIDE.</h1>
+        <p className="arena-lead">A day in the life of a founder: put your project out there, let the people judge, and see what hits.</p>
+        <div className="arena-actions"><Link className="arena-button" href="/operator">ENTER THE ARENA <span>↗</span></Link><span className="arena-side-note">REAL PEOPLE.<br />REAL OPINIONS.</span></div>
+      </div>
+      <div className="arena-bottom">
+        <div><span className="arena-number">01</span><p><strong>BRING YOUR IDEA</strong><br />Turn your project into a fighter card.</p></div>
+        <div><span className="arena-number">02</span><p><strong>LET ’EM VOTE</strong><br />Real people choose what they like.</p></div>
+        <div><span className="arena-number">03</span><p><strong>GET THE TAKE</strong><br />Human taste meets AI judgment.</p></div>
+      </div>
+      <footer className="arena-footer"><span>FOUNDER ARENA © 2026</span><span>SOLANA DEVNET · NO REAL MONEY</span><span>MADE FOR THE HUSTLE ★</span></footer>
     </main>
   );
 }

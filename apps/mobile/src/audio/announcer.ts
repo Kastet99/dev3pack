@@ -1,4 +1,4 @@
-// Announcer script. `tools/generate-voice.mjs` records these with ElevenLabs.
+// Announcer script, recorded with ElevenLabs into assets/voice (see voice-manifest.ts).
 export const ANNOUNCER = {
   welcome: 'Welcome to Founder Arena.',
   design_studio: 'Design Studio. Pick your fighter.',

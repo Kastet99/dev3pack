@@ -87,7 +87,7 @@ export function Console() {
   // ----- ingest -----
   const [url, setUrl] = useState("");
   const [optIn, setOptIn] = useState(false);
-  const [card, setCard] = useState<Card | null>(null);
+  const [card, setCard] = useState<(Card & { generatedBy?: "ai" | "page" | "saved" }) | null>(null);
 
   // ----- duel -----
   const [duel, setDuel] = useState({ a: "", b: "", prompt: "Which one would you try first?", building: "design_studio" });
@@ -133,7 +133,9 @@ export function Console() {
             onSubmit={(e) => {
               e.preventDefault();
               setCard(null);
-              run("ingest", async () => setCard(await api<Card>("/api/ingest", { url: url.trim(), optIn: true })));
+              run("ingest", async () =>
+                setCard(await api<Card>("/api/ingest", { url: url.trim(), optIn: true })),
+              );
             }}
           >
             <input
@@ -153,6 +155,16 @@ export function Console() {
               {busy === "ingest" ? "Building the card…" : "Make fighter card"}
             </button>
           </form>
+          {card?.generatedBy === "page" && (
+            <p role="status" className="text-sm text-[#ffd23d]">
+              AI writer unavailable: this card is copied from the page’s own title and headings. Check it before use.
+            </p>
+          )}
+          {card?.generatedBy === "saved" && (
+            <p role="status" className="text-sm text-[#ffd23d]">
+              AI writer unavailable: showing the card saved earlier, unchanged.
+            </p>
+          )}
           {(busy === "ingest" || card) && <CardReveal card={card} />}
         </section>
 

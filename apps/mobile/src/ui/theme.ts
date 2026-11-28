@@ -1,17 +1,17 @@
 import type { BuildingId } from '@/src/contracts/api'
 
 export const colors = {
-  bg: '#07051a',
-  panel: '#120c30',
-  panelRaised: '#1b1344',
-  line: '#352a72',
-  text: '#f1eeff',
-  muted: '#aaa3d8',
-  cyan: '#35e8ff',
-  magenta: '#ff3fd0',
-  gold: '#ffb938',
-  lime: '#9dff6a',
-  danger: '#ff5470',
+  bg: '#282b23',
+  panel: '#3e4032',
+  panelRaised: '#555546',
+  line: '#77745d',
+  text: '#fff8e8',
+  muted: '#c9bea0',
+  cyan: '#b9c4a2',
+  magenta: '#d29771',
+  gold: '#e2b765',
+  lime: '#9fae74',
+  danger: '#c96b59',
 }
 
 export const fonts = {
@@ -26,7 +26,7 @@ export const buildingTheme: Record<BuildingId, { name: string; accent: string; t
   byte_studio: { name: 'Byte Studio', accent: colors.cyan, tagline: 'Byte wants a human opinion.' },
   vc_arena: { name: 'VC Arena', accent: colors.gold, tagline: 'Two pitches. Back one.' },
   product_lab: { name: 'Product Lab', accent: colors.lime, tagline: 'Opens in a later season.' },
-  office: { name: 'Office', accent: '#8f9bff', tagline: 'Opens in a later season.' },
+  office: { name: 'Office', accent: '#a4a995', tagline: 'Opens in a later season.' },
 }
 
 /** USDC base units (6 decimals) as a short display string. */

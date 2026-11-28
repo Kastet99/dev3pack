@@ -1,6 +1,6 @@
 // Applies the migration and seed to an in-process Postgres with Supabase-like roles and checks
 // row security. Run: copy to an empty folder, `npm i @electric-sql/pglite`, then
-// `node rls.test.mjs /path/to/repo`.
+// `node rls.test.mjs /path/to/repo` and again with a second argument `no-auto-grants`.
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
@@ -10,8 +10,9 @@ const db = new PGlite({ extensions: { pgcrypto } });
 await db.exec(`
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   grant usage on schema public to anon, authenticated, service_role;
+  ${process.argv[3] === "no-auto-grants" ? "" : `
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+  alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`}
   create schema storage; create table storage.buckets (id text primary key, name text, public boolean);
   create publication supabase_realtime;
 `);

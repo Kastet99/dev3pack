@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import Firecrawl, { type Document } from "@mendable/firecrawl-js";
-import type { Card } from "@/contracts/api";
+import type { IngestResult } from "@/contracts/api";
 import { db, UniqueViolation, type ProjectRow } from "../db";
 import { HttpError } from "../http";
 import { toCard } from "../quests";
-import { writeCard } from "./card";
+import { writeCard, type CardFields } from "./card";
+import { fallbackCard } from "./fallback";
 import { assertPublicUrl } from "./url";
 
 async function publicImage(url: string | undefined): Promise<string | null> {
@@ -39,7 +40,10 @@ async function keepImage(url: string): Promise<string> {
   }
 }
 
-export async function ingest(rawUrl: string): Promise<Card> {
+/** `generatedBy` tells the console whether a model wrote the card or it was copied from the page. */
+export type Ingested = IngestResult & { generatedBy: "ai" | "page" | "saved" };
+
+export async function ingest(rawUrl: string): Promise<Ingested> {
   const url = await assertPublicUrl(rawUrl);
   url.hash = "";
   const apiKey = process.env.FIRECRAWL_API_KEY;
@@ -66,12 +70,27 @@ export async function ingest(rawUrl: string): Promise<Card> {
   const screenshot = await publicImage(page.screenshot);
   if (markdown.length < 40 && !screenshot) throw new HttpError(422, "the page had too little to describe");
 
-  const fields = await writeCard({
-    url: url.toString(),
-    title: page.metadata?.title ?? "",
-    markdown,
-    screenshotUrl: screenshot,
-  });
+  const source = url.toString();
+  let fields: CardFields;
+  let generatedBy: Ingested["generatedBy"] = "ai";
+  try {
+    fields = await writeCard({ url: source, title: page.metadata?.title ?? "", markdown, screenshotUrl: screenshot });
+  } catch (error) {
+    console.warn("[ingest] card writer unavailable, copying from the page:", (error as Error).message);
+    // A card saved earlier is better than a copied one, so it stays.
+    const [saved] = await db().find("projects", { eq: { source_url: source } });
+    if (saved) return { ...toCard(saved), generatedBy: "saved" };
+    generatedBy = "page";
+    const meta = page.metadata;
+    fields = fallbackCard({
+      url: source,
+      title: meta?.title,
+      siteName: meta?.ogSiteName,
+      ogTitle: meta?.ogTitle,
+      summary: meta?.ogDescription || meta?.description,
+      markdown,
+    });
+  }
   const image = screenshot ? await keepImage(screenshot) : await publicImage(page.metadata?.ogImage);
 
   const values = {
@@ -82,7 +101,6 @@ export async function ingest(rawUrl: string): Promise<Card> {
     description: fields.description,
     opt_in: true,
   };
-  const source = url.toString();
   let row: ProjectRow | undefined;
   try {
     row = await db().insert("projects", {
@@ -96,5 +114,5 @@ export async function ingest(rawUrl: string): Promise<Card> {
     if (!(error instanceof UniqueViolation)) throw error;
     [row] = await db().update("projects", { source_url: source }, values);
   }
-  return toCard(row!);
+  return { ...toCard(row!), generatedBy };
 }

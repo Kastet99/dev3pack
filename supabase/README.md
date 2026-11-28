@@ -22,4 +22,5 @@ with development fixtures. Votes made there do not move to Supabase.
 All writes go through the Next.js API with the service role key. Realtime publishes
 `quests` (Byte bounties: `bounty_signature`, `bounty_at`) and `events`.
 
-Checked with `test/rls.test.mjs`: 33 of 33 on an in-process Postgres (Sat 28 Nov).
+Checked Sat 28 Nov: `test/rls.test.mjs` 33 of 33 locally (with and without automatic grants);
+on the real project 23 of 23 Data API checks and no unexpected anon or authenticated privilege.

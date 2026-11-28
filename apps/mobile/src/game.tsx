@@ -1,7 +1,7 @@
 // The one screen: the city, with buildings, alerts and panels layered on top.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler, StyleSheet, View } from 'react-native'
-import type { Api } from './api/types'
+import type { Api, ChainMode } from './api/types'
 import { useSound } from './audio/sound'
 import { BountyAlert } from './bounty/bounty-alert'
 import { useBounties } from './bounty/use-bounties'
@@ -34,20 +34,29 @@ export function Game() {
   const [settings, setSettings] = useState(false)
   const [intro, setIntro] = useState(true)
   const [banner, setBanner] = useState<Banner | null>(null)
-  // Remembers which server answered, so switching servers clears the label by itself.
-  const [mockServer, setMockServer] = useState<Api | null>(null)
+  // Tagged with the server that answered, so switching servers resets the label by itself.
+  const [health, setHealth] = useState<{ api: Api; chain: ChainMode | 'offline' } | null>(null)
   const { news, dismiss } = useBounties(address)
   const timers = useRef<{ banner?: ReturnType<typeof setTimeout>; door?: ReturnType<typeof setTimeout>; intro?: ReturnType<typeof setTimeout> }>({})
 
   useEffect(() => {
     if (api.mode !== 'live') return
     let current = true
-    api
-      .chainMode()
-      .then((mode) => current && mode === 'mock' && setMockServer(api))
-      .catch(() => {})
+    let retry: ReturnType<typeof setTimeout>
+    // Never claim devnet before the server says so; keep asking while it is unreachable.
+    const ask = () =>
+      api
+        .chainMode()
+        .then((chain) => current && setHealth({ api, chain }))
+        .catch(() => {
+          if (!current) return
+          setHealth({ api, chain: 'offline' })
+          retry = setTimeout(ask, 5_000)
+        })
+    void ask()
     return () => {
       current = false
+      clearTimeout(retry)
     }
   }, [api])
 
@@ -145,7 +154,7 @@ export function Game() {
           wallet={address}
           intro={intro}
           banner={banner}
-          mockChain={mockServer === api}
+          chain={health?.api === api ? health.chain : null}
           onSettings={() => setSettings(true)}
           onTravel={(building) => city.current?.visit(building)}
         />

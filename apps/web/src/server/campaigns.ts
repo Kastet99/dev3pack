@@ -57,6 +57,22 @@ export async function createCampaign(input: CampaignInput): Promise<CampaignResu
   return made;
 }
 
+const balances = new Map<string, { at: number; value: string | null }>();
+
+/** Public RPC nodes rate-limit, and the results page refreshes, so a reading is reused for a minute. */
+export async function vaultBalance(address: string): Promise<string | null> {
+  const cached = balances.get(address);
+  if (cached && Date.now() - cached.at < (cached.value === null ? 15_000 : 60_000)) return cached.value;
+  let value: string | null = null;
+  try {
+    value = (await chain().getVaultBalance(address)).toString();
+  } catch (error) {
+    console.warn("[campaigns] balance unavailable", (error as Error).message);
+  }
+  balances.set(address, { at: Date.now(), value });
+  return value;
+}
+
 /** Strips the obvious personal identifiers people type into a reason. */
 export function scrub(text: string): string {
   return text
@@ -80,12 +96,7 @@ export async function campaignResults(address: string) {
   });
   const claims = await db().find("claims", { eq: { campaign_address: address, status: "submitted" } });
 
-  let vaultBalance: string | null = null;
-  try {
-    vaultBalance = (await chain().getVaultBalance(address)).toString();
-  } catch (error) {
-    console.warn("[campaigns] balance unavailable", error);
-  }
+  const balance = await vaultBalance(address);
 
   return {
     note: "Solana devnet. Wallets and timestamps are removed; emails, links, handles and long numbers are masked in written reasons.",
@@ -99,7 +110,7 @@ export async function campaignResults(address: string) {
       signature: campaign.signature,
       fundingOwner: campaign.funding_owner,
       vaultAddress: campaign.vault_address,
-      vaultBalance,
+      vaultBalance: balance,
       rewardsPaid: claims.length,
     },
     duels: quests.map((q) => {

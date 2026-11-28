@@ -118,7 +118,6 @@ create or replace function public.reserve_bounty_spend(
   p_id uuid, p_run uuid, p_amount text, p_cap text, p_since timestamptz
 ) returns boolean
 language plpgsql
-security definer
 set search_path = ''
 as $$
 declare
@@ -160,6 +159,12 @@ grant execute on function public.reserve_bounty_spend(uuid, uuid, text, text, ti
   to service_role;
 
 grant select on public.projects, public.quests, public.events to anon, authenticated;
+
+-- The server role. Newer Supabase projects no longer grant new tables automatically.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on public.projects, public.campaigns, public.quests,
+  public.votes, public.claims, public.byte_runs, public.byte_leans, public.events, public.bounty_spend
+  to service_role;
 
 create policy "read opted-in projects" on public.projects
   for select to anon, authenticated using (opt_in);

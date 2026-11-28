@@ -2,6 +2,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import type { ChainMode } from '@/src/api/types'
 import { useSound } from '@/src/audio/sound'
 import { BuildingId, OPEN_BUILDINGS } from '@/src/contracts/api'
 import { useAppState } from '@/src/state/app-state'
@@ -13,7 +14,7 @@ export function Hud({
   wallet,
   intro,
   banner,
-  mockChain,
+  chain,
   onSettings,
   onTravel,
 }: {
@@ -22,7 +23,8 @@ export function Hud({
   intro: boolean
   /** Short message in the middle of the screen: locked door, flyover caption. */
   banner: { title: string; detail: string; color: string } | null
-  mockChain: boolean
+  /** What the server reports; null until it has answered. */
+  chain: ChainMode | 'offline' | null
   onSettings: () => void
   onTravel: (building: BuildingId) => void
 }) {
@@ -57,7 +59,15 @@ export function Hud({
                   label={wallet ? `● ${shortAddress(wallet)}` : busy ? 'OPENING WALLET…' : 'CONNECT WALLET'}
                 />
               </Pressable>
-              {api.mode === 'demo' ? <Chip color={colors.gold} label="DEMO DATA" /> : mockChain ? <Chip color={colors.gold} label="MOCK CHAIN" /> : <Chip label="DEVNET" />}
+              {api.mode === 'demo' ? (
+                <Chip color={colors.gold} label="DEMO DATA" />
+              ) : chain === 'mock' ? (
+                <Chip color={colors.gold} label="MOCK CHAIN" />
+              ) : chain === 'offline' ? (
+                <Chip color={colors.danger} label="SERVER OFFLINE" />
+              ) : (
+                <Chip label={chain === 'devnet' ? 'DEVNET' : 'CONNECTING…'} />
+              )}
             </View>
             {error ? <Text style={styles.error}>{error}</Text> : null}
           </View>

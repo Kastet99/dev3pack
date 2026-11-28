@@ -3,7 +3,10 @@
 **Program ID:** `7eBjtg2vFwWPhCKpc76Wdz292iY1zLJM8SbjQwJEJrsT`
 ([Explorer](https://explorer.solana.com/address/7eBjtg2vFwWPhCKpc76Wdz292iY1zLJM8SbjQwJEJrsT?cluster=devnet))
 
-**Status:** built and tested locally; **not deployed yet** (the deployer wallet needs devnet SOL).
+**Status:** deployed to devnet on 2026-11-28
+([deploy transaction](https://explorer.solana.com/tx/3sUuJ1r7WdToiRbni3zxL2u1jjDjixMaWHcNrvxeoXFKYoYNPt292CrJ62GRAM8NUaWfzXb2ok9ScuGxX5Xevah1?cluster=devnet)).
+Verified on devnet: a [claim](https://explorer.solana.com/tx/49KcJifoFjJvtbpwaALHgLAyjrkYHVqy3cWF5cAdY9v4SFuS89DuSS53mRZBprkWjuftw82dH31J8PAz5iLQB1JA?cluster=devnet)
+paid 0.1 USDC to a wallet with no SOL.
 
 ## What it does
 
@@ -45,7 +48,7 @@ scripts/heavy.sh chain/scripts/e2e.sh                             # server code 
 
 ## Deploy to devnet
 
-Fund the deployer with about **3 devnet SOL** (<https://faucet.solana.com>):
+The deployer needs about **2.5 devnet SOL** (<https://faucet.solana.com>):
 `7xkZD6JCXTfXNP3vg9f2YDV23BzqDWUnLpUm8YV9qY8s`. Then:
 
 ```sh
@@ -73,6 +76,7 @@ Fund a campaign from a script (fallback if Pollar is unavailable):
 ```sh
 node_modules/.bin/jiti src/lib/chain/devnet.ts fund <campaign> <usdc> [operator|agent]
 node_modules/.bin/jiti src/lib/chain/devnet.ts close <campaign>
+node_modules/.bin/jiti src/lib/chain/devnet.ts send <wallet> <usdc>   # e.g. to the Pollar wallet
 ```
 
 ## Server interface
