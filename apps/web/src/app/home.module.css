@@ -1,0 +1,187 @@
+.home {
+  --ink: #11121f;
+  --surface: #191a2b;
+  --text: #fff6f1;
+  --muted: #c6c2d5;
+  --coral: #ffa08b;
+  --mint: #86ead5;
+  --gold: #ffcf87;
+  min-height: 100dvh;
+  background: var(--ink);
+  color: var(--text);
+  font: 400 1rem / 1.5 var(--font-geist-sans), sans-serif;
+}
+
+.hero {
+  position: relative;
+  background:
+    linear-gradient(0deg, var(--ink), transparent 28%),
+    linear-gradient(90deg, #101221f5, #101221ce 24%, #10122147 59%, #10122106 100%),
+    url("/waterfront.jpg") center 55% / cover no-repeat;
+}
+
+.nav,
+.lead,
+.district,
+.footer {
+  width: min(87.5%, 1260px);
+  margin-inline: auto;
+}
+
+.nav {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #fff6f139;
+}
+
+.brand {
+  font-family: var(--font-display), Impact, sans-serif;
+  font-size: clamp(1.1rem, 2vw, 1.62rem);
+  letter-spacing: .025em;
+  white-space: nowrap;
+}
+
+.brand span,
+.lead em { color: var(--coral); }
+
+.navLinks {
+  display: flex;
+  gap: clamp(.8rem, 3vw, 2rem);
+  align-items: center;
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.operator {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  padding-inline: .9rem;
+  border: 1px solid #fff6f14d;
+  border-radius: 8px;
+  background: #15152496;
+}
+
+.navLinks a:hover,
+.secondary:hover { color: var(--coral); }
+
+.lead { padding-block: clamp(4.2rem, 9vw, 8rem) clamp(5rem, 10vw, 9rem); }
+
+.eyebrow,
+.activity {
+  color: var(--gold);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.eyebrow { display: flex; align-items: center; gap: .56rem; }
+
+.eyebrow i {
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 14px #ffcf87ba;
+}
+
+.lead h1 {
+  margin-block: .95rem 1.2rem;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-size: clamp(4.5rem, 11.2vw, 10.25rem);
+  line-height: .87;
+  letter-spacing: -.019em;
+  text-shadow: 0 8px 35px #090b1975;
+}
+
+.lead em { font-style: normal; }
+
+.description { max-width: 32ch; color: var(--text); font-size: clamp(1rem, 1.75vw, 1.22rem); line-height: 1.57; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1.4rem; margin-top: 1.75rem; }
+
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 48px;
+  gap: .8rem;
+  align-items: center;
+  font-size: .86rem;
+  font-weight: 760;
+}
+
+.primary {
+  justify-content: space-between;
+  padding-inline: 1rem;
+  border: 1px solid #ffd0be;
+  border-radius: 8px;
+  background: linear-gradient(140deg, #ffc2a6, var(--coral));
+  color: #211725;
+  box-shadow: 0 .5rem 2rem #ea805240;
+  transition: box-shadow .2s, transform .2s;
+}
+
+.primary:hover { transform: translateY(-2px); box-shadow: 0 .55rem 2.2rem #ea80526b; }
+.home a:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+
+.district { padding-bottom: 3rem; }
+.districtHeading { display: flex; align-items: baseline; justify-content: space-between; gap: .65rem 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.districtHeading h2 { font-family: var(--font-display), Impact, sans-serif; font-size: clamp(1.65rem, 3vw, 2.6rem); letter-spacing: .01em; }
+.districtHeading > p { color: var(--muted); font-family: var(--font-geist-mono), monospace; font-size: .74rem; }
+
+.venues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.venue {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .85rem;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, #323149);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 9% 0%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 72%), var(--surface);
+}
+
+.coral { --accent: var(--coral); }
+.mint { --accent: var(--mint); }
+.gold { --accent: var(--gold); }
+
+.venueIcon {
+  flex: none;
+  display: grid;
+  width: 2.65rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 47%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+  font-size: 1.35rem;
+}
+.venue .activity { color: var(--accent); font-size: .63rem; }
+.venue h3 { margin-block: .1rem .26rem; font-size: 1.18rem; font-weight: 750; }
+.venueCopy { color: var(--muted); font-size: .85rem; }
+.footer { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; padding-block: 1rem 1.3rem; border-top: 1px solid #fff6f12a; color: var(--muted); font-size: .73rem; }
+
+@media (max-width: 650px) {
+  .hero {
+    background:
+      linear-gradient(0deg, var(--ink), #10122129 35%),
+      linear-gradient(90deg, #101221e8, #1012216e 100%),
+      url("/waterfront.jpg") 63% center / cover no-repeat;
+  }
+  .nav { min-height: 66px; }
+  .districtLink { display: none; }
+  .lead { padding-block: 5.5rem 4rem; }
+  .venues { grid-template-columns: 1fr; }
+  .venue { flex-wrap: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary { transition: none; }
+  .primary:hover { transform: none; }
+}

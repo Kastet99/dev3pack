@@ -1,5 +1,5 @@
 // Addresses and instructions of the `arena` program.
-import { BN, Program } from "@anchor-lang/core";
+import { BN, Program, utils } from "@anchor-lang/core";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Connection, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import idl from "./arena.idl.json";
@@ -28,6 +28,13 @@ export function uuidBytes(uuid: string): Buffer {
 export function tokenAccount(mint: PublicKey, owner: PublicKey): PublicKey {
   return getAssociatedTokenAddressSync(mint, owner, true);
 }
+
+/** 8-byte discriminator, campaign, player, quest id, amount, time. */
+const RECEIPT_SIZE = 104;
+const RECEIPT_PLAYER_OFFSET = 40;
+
+const uuidText = (bytes: number[]) =>
+  Buffer.from(bytes).toString("hex").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 
 export function arenaClient(connection: Connection, programId: PublicKey) {
   const program = new Program<Arena>(
@@ -63,6 +70,28 @@ export function arenaClient(connection: Connection, programId: PublicKey) {
         claims: raw.claims,
         endsAt: raw.endsAt.toNumber(),
       };
+    },
+
+    async receiptsOf(player: PublicKey) {
+      const { discriminator } = idl.accounts.find((a) => a.name === "Receipt")!;
+      const found = await connection.getProgramAccounts(programId, {
+        commitment: "confirmed",
+        filters: [
+          { dataSize: RECEIPT_SIZE },
+          { memcmp: { offset: 0, bytes: utils.bytes.bs58.encode(Buffer.from(discriminator)) } },
+          { memcmp: { offset: RECEIPT_PLAYER_OFFSET, bytes: player.toBase58() } },
+        ],
+      });
+      return found.map(({ pubkey, account }) => {
+        const raw = program.coder.accounts.decode("receipt", account.data);
+        return {
+          address: pubkey.toBase58(),
+          campaignAddress: (raw.campaign as PublicKey).toBase58(),
+          questId: uuidText(raw.questId),
+          amount: BigInt(raw.amount.toString()),
+          claimedAt: raw.claimedAt.toNumber() as number,
+        };
+      });
     },
 
     createCampaign(args: {

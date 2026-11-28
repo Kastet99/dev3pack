@@ -5,7 +5,6 @@ import type { Side } from "@/contracts/api";
 import type { WatchDuel, WatchView } from "@/server/byte/types";
 import { CardPanel } from "./CardPanel";
 import { City } from "./City";
-import { Scene } from "./Scene";
 import styles from "./watch.module.css";
 
 const POLL_MS = 1500;
@@ -105,8 +104,6 @@ export function WatchScreen({ runId }: { runId: string }) {
 
   return (
     <main className={styles.screen}>
-      <Scene />
-
       <header className={styles.hud}>
         <div className={styles.brand}>
           <h1>
@@ -169,6 +166,11 @@ export function WatchScreen({ runId }: { runId: string }) {
                   <span>
                     {waiting.votes} of {waiting.needed} votes · {waiting.checksLeft} checks left
                   </span>
+                  {waiting.seal && (
+                    <a href={waiting.seal.explorerUrl} target="_blank" rel="noreferrer">
+                      Byte&apos;s pick is sealed on Solana · {waiting.seal.hash.slice(0, 10)}… ↗
+                    </a>
+                  )}
                   {waiting.bounty.signature ? (
                     <a href={waiting.bounty.explorerUrl!} target="_blank" rel="noreferrer">
                       {waiting.bounty.status === "reused"
@@ -186,6 +188,17 @@ export function WatchScreen({ runId }: { runId: string }) {
                 </div>
               )}
             </div>
+            {duel.settled?.seal && (
+              <details className={styles.proof}>
+                <summary>Byte sealed this pick on Solana before the reveal</summary>
+                <p>
+                  sha256 of <code>{duel.settled.seal.preimage}</code> is <code>{duel.settled.seal.hash}</code>
+                </p>
+                <a href={duel.settled.seal.explorerUrl} target="_blank" rel="noreferrer">
+                  Same hash in the transaction memo ↗
+                </a>
+              </details>
+            )}
           </>
         ) : (
           <div className={styles.intro}>
@@ -242,6 +255,7 @@ export function WatchScreen({ runId }: { runId: string }) {
               <br />
               Byte leaned {slam.settled.byteLean === "a" ? slam.a.name : slam.b.name}.
             </p>
+            {slam.settled.seal && <small>Byte sealed that pick on Solana before this reveal</small>}
             <small>
               share of human votes against Byte · sample size {slam.settled.total}
               {slam.settled.outcome === "unscored" ? " · unscored" : ""}

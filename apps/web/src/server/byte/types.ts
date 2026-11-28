@@ -21,6 +21,15 @@ export interface Bounty {
   signature: string | null;
 }
 
+/** Byte's lean, committed on chain before it is revealed. */
+export interface Seal {
+  hash: string;
+  /** Secret until the duel settles: with only two sides, it is all that hides the lean. */
+  salt: string;
+  /** Null until the memo is confirmed. */
+  signature: string | null;
+}
+
 export interface Waiting {
   questId: string;
   needed: number;
@@ -29,6 +38,8 @@ export interface Waiting {
   /** Hidden until the duel settles. */
   lean: Side;
   bounty: Bounty;
+  /** Null on practice runs, which write nothing to the chain. */
+  seal?: Seal | null;
 }
 
 export interface Outcome {
@@ -41,6 +52,7 @@ export interface Outcome {
   votesA: number;
   votesB: number;
   bounty: Bounty | null;
+  seal?: Seal | null;
   settledAt: string;
 }
 
@@ -99,6 +111,8 @@ export interface WatchDuel {
     total: number;
     tasteGap: number | null;
     asked: boolean;
+    /** Anyone can check that sha256(preimage) is the hash in the transaction's memo. */
+    seal: { hash: string; preimage: string; signature: string; explorerUrl: string } | null;
   } | null;
 }
 
@@ -123,6 +137,8 @@ export interface WatchView {
     needed: number;
     checksLeft: number;
     bounty: Bounty & { explorerUrl: string | null };
+    /** Never carries the salt. */
+    seal: { hash: string; signature: string; explorerUrl: string } | null;
   } | null;
   bounties: { index: number; reward: string | null; spent: string; signature: string; explorerUrl: string }[];
   /** Across every settled duel of this run. */

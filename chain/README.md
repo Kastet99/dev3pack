@@ -96,6 +96,19 @@ A claim is a legacy transaction with an explicit compute unit limit and price, a
 the operator. The wallet adds only the player's signature. `submitClaimTx` rejects any change to
 the message and any missing or invalid signature.
 
+## Memos
+
+No program change: the server adds SPL Memo instructions to its own transactions
+(`apps/web/src/lib/chain/commit.ts`).
+
+| Transaction | Memo | Memo signer |
+|---|---|---|
+| claim | `founder-arena:vote:v1:<sha256>` | player |
+| Byte bounty, or a seal on its own | `founder-arena:byte-lean:v1:<sha256>` | agent (Byte) |
+
+Vote salts are derived from the operator key, so replacing that key makes earlier vote hashes
+impossible to recompute: results would stop counting those votes as signed.
+
 ## Funding with Pollar
 
 **Not yet verified:** whether Pollar's `sendPayment` accepts a program address (off curve) as the

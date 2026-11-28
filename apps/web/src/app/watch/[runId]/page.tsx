@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function Page({ params }: PageProps<"/watch/[runId]">) {
   return (
     <div className={`${display.variable} ${body.variable}`}>
-      <Suspense fallback={<div style={{ position: "fixed", inset: 0, background: "#aa825f" }} />}>
+      <Suspense fallback={<div style={{ position: "fixed", inset: 0, background: "#11121f" }} />}>
         {params.then(({ runId }) => (
           <WatchScreen runId={runId} />
         ))}

@@ -9,6 +9,8 @@ export type Dump = { [T in TableName]: Tables[T][] };
 
 export function emptyDump(): Dump {
   return {
+    slide_entries: [],
+    slide_votes: [],
     projects: [],
     campaigns: [],
     quests: [],

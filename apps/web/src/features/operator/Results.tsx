@@ -79,9 +79,10 @@ export function Results({ campaign }: { campaign: string }) {
         {!data && !error && <p>Loading…</p>}
         {data && (
           <>
-            <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
               {[
                 ["Votes", String(data.duels.reduce((n, d) => n + d.total, 0))],
+                ["Signed on-chain", String(data.duels.reduce((n, d) => n + d.signedVotes, 0))],
                 ["Rewards paid", `${data.campaign.rewardsPaid} / ${data.campaign.maxClaims}`],
                 ["Reward", `${usdc(data.campaign.reward)} USDC`],
                 ["Vault", `${usdc(data.campaign.vaultBalance)} USDC`],
@@ -113,6 +114,10 @@ export function Results({ campaign }: { campaign: string }) {
                       {d.tasteGap === null ? "—" : `${d.tasteGap}%`}
                     </div>
                     <div className="text-[10px] font-bold">sample size {d.total}</div>
+                    <div className="text-[10px] font-bold">{d.signedVotes} signed on-chain</div>
+                    {d.seekerDevices > 0 && (
+                      <div className="text-[10px] font-bold">{d.seekerDevices} Seeker devices</div>
+                    )}
                   </div>
                 </div>
                 {(["a", "b"] as const).map((side) => {

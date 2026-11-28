@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { ClaimBuildResult, ClaimSubmitResult } from "@/contracts/api";
 import { chain } from "@/lib/chain";
+import { voteMemo } from "@/lib/chain/commit";
 import { db, UniqueViolation, type ClaimRow } from "./db";
 import { explorerTx } from "./explorer";
 import { HttpError } from "./http";
 import { openCampaigns } from "./quests";
+import { recordSeekerVote, seekerBonus } from "./seeker-votes";
+import { recordSignedVote, voteHash } from "./signed-votes";
 
 /** A claim stuck in "submitting" this long (crashed request) may be retried. */
 const STUCK_MS = 60_000;
@@ -60,7 +63,13 @@ export async function buildClaim(voteId: string): Promise<ClaimBuildResult> {
 
   let built: { txBase64: string; messageHash: string };
   try {
-    built = await chain().buildClaimTx({ campaignAddress: campaign, player: vote.wallet, questId: vote.quest_id });
+    built = await chain().buildClaimTx({
+      campaignAddress: campaign,
+      player: vote.wallet,
+      questId: vote.quest_id,
+      memo: voteMemo(voteHash(vote)),
+      bonus: await seekerBonus(vote),
+    });
   } catch (error) {
     console.error("[claims] build failed", error);
     // The stored hash stays, so an earlier signed transaction can still be resubmitted.
@@ -88,7 +97,7 @@ export async function buildClaim(voteId: string): Promise<ClaimBuildResult> {
 }
 
 export async function submitClaim(voteId: string, signedTxBase64: string): Promise<ClaimSubmitResult> {
-  await voteById(voteId);
+  const vote = await voteById(voteId);
   const [claim] = await db().find("claims", { eq: { vote_id: voteId } });
   if (!claim) throw new HttpError(409, "build the claim first");
   // Safe retry: a finished claim keeps answering with its signature.
@@ -105,8 +114,9 @@ export async function submitClaim(voteId: string, signedTxBase64: string): Promi
   if (!locked) throw new HttpError(409, "claim is already being submitted");
 
   let signature: string;
+  let memo: string | null;
   try {
-    ({ signature } = await chain().submitClaimTx({
+    ({ signature, memo } = await chain().submitClaimTx({
       signedTxBase64,
       expectedMessageHash: locked.message_hash,
     }));
@@ -115,6 +125,8 @@ export async function submitClaim(voteId: string, signedTxBase64: string): Promi
     await db().update("claims", { id: claim.id }, { status: "built", updated_at: new Date().toISOString() });
     throw submitError(error);
   }
+  await recordSignedVote(vote, memo);
+  await recordSeekerVote(vote);
   await db().update(
     "claims",
     { id: claim.id },

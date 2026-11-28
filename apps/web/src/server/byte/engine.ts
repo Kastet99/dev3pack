@@ -3,12 +3,14 @@
 // so a retried or concurrent call is rejected in words, never applied twice.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { OPEN_BUILDINGS, type BuildingId, type Side } from "@/contracts/api";
+import { leanMemo, leanPreimage, sha256Hex } from "@/lib/chain/commit";
 import { db, UniqueViolation, type ByteRunRow, type QuestRow } from "../db";
 import { HttpError, safeEqual } from "../http";
 import { cardsFor, count, tally, type Tally } from "../quests";
-import { createBounty, failedBounty, reusableBounty } from "./bounty";
+import { isAgentCard } from "../agent-cards";
+import { createBounty, failedBounty, reusableBounty, sealAlone } from "./bounty";
 import { byteConfig, usdc } from "./config";
-import type { Bounty, GameBuilding, Outcome, RunDuel, RunState } from "./types";
+import type { Bounty, GameBuilding, Outcome, RunDuel, RunState, Seal } from "./types";
 
 const BUILDING_NAMES: Record<BuildingId, string> = {
   design_studio: "Design Studio",
@@ -36,6 +38,9 @@ async function pickDuels(): Promise<RunDuel[]> {
   let quests = await db().find("quests", { eq: { active: true } });
   // Fixtures never appear in production runs.
   if (process.env.NODE_ENV === "production") quests = quests.filter((q) => !q.is_fixture);
+  // Text bought through the agent API comes from strangers: Byte, which reads cards, never sees it.
+  const cards = await cardsFor(quests);
+  quests = quests.filter((q) => ![q.project_a, q.project_b].some((id) => isAgentCard(cards.get(id))));
   const votes = await db().find("votes", { in: { column: "quest_id", values: quests.map((q) => q.id) } });
   const totals = new Map<string, Tally>(quests.map((q) => [q.id, count(votes.filter((v) => v.quest_id === q.id))]));
   const total = (q: QuestRow) => totals.get(q.id)!.total;
@@ -52,7 +57,6 @@ async function pickDuels(): Promise<RunDuel[]> {
   // The unvoted duel goes second, so it is reached early while there is budget.
   if (empty) rest.splice(Math.min(1, rest.length), 0, empty);
 
-  const cards = await cardsFor(rest);
   return rest.flatMap((q) => {
     const a = cards.get(q.project_a);
     const b = cards.get(q.project_b);
@@ -163,6 +167,7 @@ function settle(state: RunState, lean: Side, votes: Tally, answered: boolean, as
     votesA: votes.a,
     votesB: votes.b,
     bounty: state.waiting?.bounty ?? null,
+    seal: state.waiting?.seal ?? null,
     settledAt: new Date().toISOString(),
   };
   duel.played = true;
@@ -308,6 +313,11 @@ export async function pick(run: Run, side: Side): Promise<Run> {
   return saved;
 }
 
+function newSeal(runId: string, questId: string, lean: Side): Seal {
+  const salt = randomBytes(16).toString("hex");
+  return { hash: sha256Hex(leanPreimage({ runId, questId, lean }, salt)), salt, signature: null };
+}
+
 export async function askHumans(run: Run, lean: Side, defer: (work: Promise<unknown>) => void): Promise<Run> {
   const config = byteConfig();
   const o = await options(run.state);
@@ -320,6 +330,8 @@ export async function askHumans(run: Run, lean: Side, defer: (work: Promise<unkn
   const unpaid = !o.reuse && run.state.sponsored === false;
   const cost = o.reuse || unpaid ? BigInt(0) : config.bountyCost;
   const needed = Math.max(config.votesNeeded, votes.total + 1);
+  // Only runs allowed to spend write to the chain, so strangers cannot drain fees.
+  const seal = run.state.sponsored === false ? null : newSeal(run.row.id, duel.questId, lean);
 
   // Reserve the money and record the wait before touching the chain: a second call
   // cannot create a second bounty.
@@ -331,6 +343,7 @@ export async function askHumans(run: Run, lean: Side, defer: (work: Promise<unkn
       votesAtAsk: votes.total,
       checksLeft: config.maxChecks,
       lean,
+      seal,
       bounty:
         o.reuse ??
         (unpaid
@@ -343,11 +356,15 @@ export async function askHumans(run: Run, lean: Side, defer: (work: Promise<unkn
         ? "Byte asks humans. This is a practice run, so no bounty is paid."
         : `Byte asks humans and is funding a bounty of ${usdc(cost)} USDC from its own wallet.`;
   });
-  if (o.reuse || unpaid) return reserved;
+  if (unpaid || (o.reuse && !seal)) return reserved;
 
-  const work = createBounty(run.row.id, duel.questId, BigInt(run.state.budget)).then((bounty) =>
-    recordBounty(run.row.id, duel.questId, cost, bounty),
-  );
+  const work = (async () => {
+    const memo = seal ? leanMemo(seal.hash) : undefined;
+    // A new bounty carries the seal in its own transaction. Otherwise it goes alone.
+    const bounty = o.reuse ? null : await createBounty(run.row.id, duel.questId, BigInt(run.state.budget), memo);
+    const signature = !memo ? null : bounty?.status === "funded" ? bounty.signature : await sealAlone(memo);
+    await recordChain(run.row.id, duel.questId, cost, bounty, signature);
+  })();
   const done = await Promise.race([
     work.then(() => true),
     new Promise<false>((resolve) => setTimeout(() => resolve(false), config.chainWaitMs)),
@@ -356,17 +373,29 @@ export async function askHumans(run: Run, lean: Side, defer: (work: Promise<unkn
   return loadRun(run.row.id);
 }
 
-async function recordBounty(runId: string, questId: string, cost: bigint, bounty: Bounty): Promise<void> {
+/** Saves what the chain answered: the new bounty, if one was attempted, and the seal. */
+async function recordChain(
+  runId: string,
+  questId: string,
+  cost: bigint,
+  bounty: Bounty | null,
+  sealSignature: string | null,
+): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const run = await loadRun(runId);
     const waiting = run.state.waiting?.questId === questId ? run.state.waiting : null;
     const past = run.state.history.find((h) => h.questId === questId);
     if (!waiting && !past) return;
+    // A seal that lands after the reveal proves nothing, so it is only kept while waiting.
+    if (!bounty && !(waiting && sealSignature)) return;
     const saved = await save(run, (s) => {
+      const current = s.waiting?.questId === questId ? s.waiting : null;
+      if (current?.seal && sealSignature) current.seal.signature = sealSignature;
+      if (!bounty) return;
       const refund = bounty.status === "failed" ? cost : BigInt(0);
       s.budget = (BigInt(s.budget) + refund).toString();
-      if (s.waiting?.questId === questId) {
-        s.waiting.bounty = bounty;
+      if (current) {
+        current.bounty = bounty;
         s.lastEvent =
           bounty.status === "funded"
             ? `Bounty funded on Solana devnet: ${usdc(bounty.spent)} USDC, ${usdc(bounty.reward!)} per voter. Waiting for humans.`
@@ -377,7 +406,7 @@ async function recordBounty(runId: string, questId: string, cost: bigint, bounty
     });
     if (saved) return;
   }
-  console.error("[byte] could not record bounty on run", runId, bounty.status === "funded" ? bounty : failedBounty);
+  console.error("[byte] could not record the chain result on run", runId, bounty ?? failedBounty, sealSignature);
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

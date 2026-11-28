@@ -89,6 +89,8 @@ export function Console() {
   const [optIn, setOptIn] = useState(false);
   const [card, setCard] = useState<(Card & { generatedBy?: "ai" | "page" | "saved" }) | null>(null);
 
+  const [colosseum, setColosseum] = useState<{ name: string; description: string; hackathon: string; url: string }[]>([]);
+
   // ----- duel -----
   const [duel, setDuel] = useState({ a: "", b: "", prompt: "Which one would you try first?", building: "design_studio" });
 
@@ -128,6 +130,20 @@ export function Console() {
 
         <section className={panel}>
           <h2 className="text-lg font-bold">1 · Paste a project</h2>
+          <button type="button" className={button} disabled={busy !== null} onClick={() => run("colosseum", async () => setColosseum(await api("/api/colosseum")))}>
+            {busy === "colosseum" ? "Loading Colosseum…" : "Browse Colosseum projects"}
+          </button>
+          {colosseum.length > 0 && (
+            <ul className="max-h-64 space-y-2 overflow-auto text-sm">
+              {colosseum.map((project) => (
+                <li key={project.url} className="border-b border-white/10 pb-2">
+                  <button type="button" className={link} onClick={() => { setUrl(project.url); setOptIn(false); }}>{project.name}</button>
+                  <span className="text-[#ded2ad]"> · {project.hackathon}</span>
+                  <p>{project.description}</p>
+                </li>
+              ))}
+            </ul>
+          )}
           <form
             className="flex flex-col gap-3"
             onSubmit={(e) => {
@@ -326,6 +342,8 @@ export function Console() {
           )}
         </section>
 
+        <SlideFeedback api={api} />
+
         <section className={panel}>
           <h2 className="text-lg font-bold">4 · Campaigns and results</h2>
           <ul className="flex flex-col gap-2 text-sm">
@@ -384,5 +402,33 @@ function VaultBalance({ address, api }: { address: string; api: <T>(path: string
     >
       {text ?? "Check vault balance"}
     </button>
+  );
+}
+
+function SlideFeedback({ api }: { api: <T>(path: string) => Promise<T> }) {
+  type Row = { id: string; name: string; wins: number; total: number; percentile: number | null };
+  type Feedback = Row & { comments: { reason: string; selected: boolean }[] };
+  const [category, setCategory] = useState("team");
+  const [rows, setRows] = useState<Row[]>([]);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [error, setError] = useState("");
+  return (
+    <section className={panel}>
+      <h2 className="text-lg font-bold">Slide feedback</h2>
+      <p className="text-sm">Compare slides in the same category. Percentiles need five votes per slide and at least two eligible peers.</p>
+      <div className="flex flex-wrap gap-2">
+        <select className={input} value={category} onChange={(e) => { setCategory(e.target.value); setRows([]); setFeedback(null); }} aria-label="Slide category">
+          {["team", "gtm", "product", "traction"].map((c) => <option key={c}>{c}</option>)}
+        </select>
+        <button type="button" className={button} onClick={() => { setError(""); api<{ ranking: Row[] }>(`/api/slides/ranking?category=${category}`).then((r) => setRows(r.ranking)).catch((e: Error) => setError(e.message)); }}>Load slides</button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {rows.map((row) => <button key={row.id} type="button" className={link + " text-left"} onClick={() => { setError(""); api<Feedback>(`/api/slides/feedback?id=${row.id}`).then(setFeedback).catch((e: Error) => setError(e.message)); }}>{row.name} · {row.wins}/{row.total} wins</button>)}
+      {feedback && <div className="rounded border border-white/20 p-3 text-sm">
+        <b>{feedback.name}: {feedback.percentile === null ? "Not enough comparisons" : `above ${feedback.percentile}% of eligible slides`}</b>
+        <p>{feedback.wins} wins in {feedback.total} comparisons</p>
+        {feedback.comments.map((comment, i) => <p key={i}>“{comment.reason}” · {comment.selected ? "chose this slide" : "chose the other slide"}</p>)}
+      </div>}
+    </section>
   );
 }

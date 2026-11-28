@@ -79,6 +79,8 @@ export function devSeed(): Dump {
     });
   }
   return {
+    slide_entries: [],
+    slide_votes: [],
     projects,
     quests,
     votes,

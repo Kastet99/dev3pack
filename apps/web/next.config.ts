@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      ...["health", "transcribe", "quests/next", "quests/:id/result", "votes", "claims/:path*", "bounties", "byte/:path*"].map(
+      ...["health", "transcribe", "quests/next", "quests/:id/result", "votes", "claims/:path*", "bounties", "byte/:path*", "slides/duel", "slides/vote", "slides/ranking", "colosseum/pitches"].map(
         (path) => ({ source: `/api/${path}`, headers: cors }),
       ),
       // Byte Arena embeds the spectator page. Never add X-Frame-Options here.

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createAssociatedTokenAccount, createMint, getAccount, mintTo, transfer } from "@solana/spl-token";
 import { ComputeBudgetProgram, Connection, Keypair, LAMPORTS_PER_SOL, PublicKey, Transaction } from "@solana/web3.js";
+import { leanMemo, sha256Hex, voteMemo } from "./commit";
 import { chain } from "./index";
 import { arenaClient, tokenAccount } from "./program";
 import { realChain } from "./real";
@@ -51,7 +52,8 @@ async function main() {
   ok("createCampaign");
 
   const player = Keypair.generate();
-  const claimInput = { campaignAddress: campaign.campaignAddress, player: player.publicKey.toBase58(), questId: randomUUID() };
+  const memo = voteMemo(sha256Hex("a vote"));
+  const claimInput = { campaignAddress: campaign.campaignAddress, player: player.publicKey.toBase58(), questId: randomUUID(), memo };
   await assert.rejects(api.buildClaimTx(claimInput), /vault is empty/);
   // Funding is a plain token transfer.
   await transfer(connection, funder, funderToken, new PublicKey(campaign.vaultAddress), funder, 5_000_000);
@@ -79,15 +81,24 @@ async function main() {
   extra.signatures = [];
   extra.partialSign(operator, player);
   await assert.rejects(api.submitClaimTx({ signedTxBase64: extra.serialize().toString("base64"), expectedMessageHash }), /altered/);
+  // Dropping or rewriting the vote memo is an alteration too.
+  const silent = Transaction.from(Buffer.from(built.txBase64, "base64"));
+  silent.instructions.pop();
+  silent.signatures = [];
+  silent.partialSign(operator, player);
+  await assert.rejects(api.submitClaimTx({ signedTxBase64: silent.serialize().toString("base64"), expectedMessageHash }), /altered/);
   const padded = Buffer.concat([Buffer.from(signAs(player, built.txBase64), "base64"), Buffer.from([0])]);
   await assert.rejects(api.submitClaimTx({ signedTxBase64: padded.toString("base64"), expectedMessageHash }), /altered|decoded/);
   ok("unsigned, forged, altered and padded transactions are rejected");
 
   const signed = signAs(player, built.txBase64);
-  const { signature } = await api.submitClaimTx({ signedTxBase64: signed, expectedMessageHash });
+  const { signature, memo: landed } = await api.submitClaimTx({ signedTxBase64: signed, expectedMessageHash });
+  assert.equal(landed, memo);
   assert.equal((await getAccount(connection, tokenAccount(mint, player.publicKey))).amount, REWARD);
   assert.equal(await connection.getBalance(player.publicKey), 0);
   const detail = await connection.getTransaction(signature, { maxSupportedTransactionVersion: 0 });
+  assert.ok(detail?.meta?.logMessages?.some((line) => line.includes(memo)), "the vote memo is on chain");
+  assert.ok(Buffer.from(signed, "base64").length <= 1232);
   ok(`claim paid a player with 0 SOL (${detail?.meta?.computeUnitsConsumed} CU, fee ${detail?.meta?.fee} lamports)`);
 
   assert.equal((await api.submitClaimTx({ signedTxBase64: signed, expectedMessageHash })).signature, signature);
@@ -113,7 +124,19 @@ async function main() {
     /agent wallet holds/,
   );
   const endsAt = Math.floor(Date.now() / 1000) + 20;
-  const bounty = await api.createBounty({ reward: REWARD, maxClaims: 3, endsAt, capRemaining: BigInt(1_500_000) });
+  const seal = leanMemo(sha256Hex("a lean"));
+  const bounty = await api.createBounty({ reward: REWARD, maxClaims: 3, endsAt, capRemaining: BigInt(1_500_000), memo: seal });
+  const logged = async (tx: string) => {
+    const found = await connection.getTransaction(tx, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+    return { text: found?.meta?.logMessages?.join("\n") ?? "", units: found?.meta?.computeUnitsConsumed };
+  };
+  const carried = await logged(bounty.signature);
+  assert.ok(carried.text.includes(seal) && carried.text.includes(agent.publicKey.toBase58()), "sealed by Byte's wallet");
+  ok(`the bounty transaction carries Byte's seal (${carried.units} CU)`);
+  const alone = await logged((await api.sealMemo(seal)).signature);
+  assert.ok(alone.text.includes(seal));
+  assert.equal(await connection.getBalance(agent.publicKey), 0);
+  ok(`a seal can be written on its own (${alone.units} CU)`);
   assert.equal(bounty.amount, BigInt(1_500_000));
   assert.equal(await api.getVaultBalance(bounty.campaignAddress), BigInt(1_500_000));
   assert.equal((await getAccount(connection, agentToken)).amount, BigInt(500_000));
@@ -134,6 +157,68 @@ async function main() {
   await sendInstructions(connection, [await arena.closeCampaign({ campaign: new PublicKey(bounty.campaignAddress), creator: agent.publicKey, mint })], [funder]);
   assert.equal((await getAccount(connection, agentToken)).amount, BigInt(1_500_000));
   ok("anyone closes an ended campaign; the agent gets the rest back");
+  // Passport: receipts are found by wallet alone.
+  const receipts = await api.receiptsOf(player.publicKey.toBase58());
+  assert.deepEqual(
+    receipts.map((r) => [r.campaignAddress, r.questId, r.amount]),
+    [[campaign.campaignAddress, claimInput.questId, REWARD]],
+  );
+  assert.equal((await api.receiptsOf(second.publicKey.toBase58())).length, 1);
+  assert.equal((await api.receiptsOf(creator.publicKey.toBase58())).length, 0);
+  ok("receiptsOf lists a wallet's receipts");
+
+  // A blink wallet sends the transaction itself; the server finds and checks it afterwards.
+  assert.deepEqual(await api.landedClaim(signature), { messageHash: expectedMessageHash, memo });
+  assert.equal(await api.findClaim(claimInput), signature);
+  assert.equal(await api.findClaim({ ...claimInput, questId: randomUUID() }), null);
+  assert.equal(await api.landedClaim("1".repeat(88)).catch(() => null), null);
+  ok("a landed claim is found by receipt and matches the built message");
+
+  // The operator adds a bonus in the same transaction, or leaves it out when it cannot.
+  const operatorToken = await createAssociatedTokenAccount(connection, funder, mint, operator.publicKey);
+  await mintTo(connection, funder, mint, operatorToken, funder, 100_000);
+  const paysBonus = async (bonus: bigint) => {
+    const who = Keypair.generate();
+    const extra = await api.buildClaimTx({
+      campaignAddress: campaign.campaignAddress,
+      player: who.publicKey.toBase58(),
+      questId: randomUUID(),
+      memo,
+      bonus,
+    });
+    await api.submitClaimTx({ signedTxBase64: signAs(who, extra.txBase64), expectedMessageHash: extra.messageHash });
+    return (await getAccount(connection, tokenAccount(mint, who.publicKey))).amount;
+  };
+  assert.equal(await paysBonus(BigInt(70_000)), REWARD + BigInt(70_000));
+  assert.equal(await paysBonus(BigInt(70_000)), REWARD, "30000 left cannot cover 70000");
+  ok("a bonus is paid only while the operator can cover it");
+
+  // An agent buys judgment: one signature creates and funds the campaign.
+  const buyer = Keypair.generate();
+  const buyerToken = await createAssociatedTokenAccount(connection, funder, mint, buyer.publicKey);
+  const order = { payer: buyer.publicKey.toBase58(), reward: REWARD, maxClaims: 3, endsAt: soon() };
+  await assert.rejects(api.buildOrderTx(order), /payer holds 0/);
+  await mintTo(connection, funder, mint, buyerToken, funder, 1_500_000);
+  const operatorSol = await connection.getBalance(operator.publicKey);
+  const quote = await api.buildOrderTx(order);
+  assert.equal(await connection.getBalance(operator.publicKey), operatorSol, "a quote costs nothing");
+  await assert.rejects(
+    api.submitClaimTx({ signedTxBase64: quote.txBase64, expectedMessageHash: quote.messageHash }),
+    /missing or invalid signature/,
+  );
+  const placed = await api.submitClaimTx({
+    signedTxBase64: signAs(buyer, quote.txBase64),
+    expectedMessageHash: quote.messageHash,
+  });
+  assert.equal(await api.getVaultBalance(quote.campaignAddress), BigInt(1_500_000));
+  assert.equal((await getAccount(connection, buyerToken)).amount, BigInt(0));
+  assert.equal(await connection.getBalance(buyer.publicKey), 0);
+  const held = await arenaClient(connection, new PublicKey((await import("./arena.idl.json")).default.address)).fetchCampaign(
+    new PublicKey(quote.campaignAddress),
+  );
+  assert.ok(held.creator.equals(buyer.publicKey), "leftovers return to the buyer");
+  ok(`an order creates and funds a campaign in one transaction (${(await logged(placed.signature)).units} CU)`);
+
   // Fallback funding: tokens sent to an ordinary intake wallet are forwarded to the vault.
   process.env.ARENA_FUNDING = "intake";
   const viaIntake = realChain();

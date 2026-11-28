@@ -103,7 +103,28 @@ export interface BountySpendRow {
   created_at: string;
 }
 
+export interface SlideEntryRow {
+  id: string;
+  project_name: string;
+  category: "team" | "gtm" | "product" | "traction";
+  image_url: string;
+  source_url: string;
+  source_key: string;
+  created_at: string;
+}
+export interface SlideVoteRow {
+  id: string;
+  voter_id: string;
+  slide_a: string;
+  slide_b: string;
+  winner: string;
+  reason: string | null;
+  created_at: string;
+}
+
 export interface Tables {
+  slide_entries: SlideEntryRow;
+  slide_votes: SlideVoteRow;
   projects: ProjectRow;
   campaigns: CampaignRow;
   quests: QuestRow;
@@ -119,6 +140,8 @@ export type TableName = keyof Tables;
 
 /** Unique keys enforced by Postgres, repeated here for the local fallback store. */
 export const UNIQUE_KEYS: { [T in TableName]: (keyof Tables[T])[][] } = {
+  slide_entries: [["id"], ["source_key"]],
+  slide_votes: [["id"], ["voter_id", "slide_a", "slide_b"]],
   projects: [["id"], ["source_url"]],
   campaigns: [["address"]],
   quests: [["id"]],

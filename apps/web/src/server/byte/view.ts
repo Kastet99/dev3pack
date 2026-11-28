@@ -1,4 +1,5 @@
 import type { Card, Side } from "@/contracts/api";
+import { leanPreimage } from "@/lib/chain/commit";
 import { db } from "../db";
 import { explorerTx } from "../explorer";
 import { count, tally, type Tally } from "../quests";
@@ -8,13 +9,18 @@ import { legalMoves, options, type Run } from "./engine";
 import type { ByteStateView, Outcome, RunDuel, WatchDuel, WatchView } from "./types";
 
 export function watchUrl(req: Request, runId: string): string {
+  return `${appBase(req)}/watch/${runId}`;
+}
+
+/** The public origin of this deployment. */
+export function appBase(req: Request): string {
   let base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "");
   if (!base || /\/\/(localhost|127\.)/.test(base)) {
     const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? new URL(req.url).host;
     const proto = req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol.replace(":", "");
     base = `${proto}://${host}`;
   }
-  return `${base}/watch/${runId}`;
+  return base;
 }
 
 const withoutImage = (card: Card) => {
@@ -103,6 +109,14 @@ export async function watchView(run: Run): Promise<WatchView> {
         total: now.total,
         tasteGap: tasteGap(now, outcome.lean),
         asked: outcome.asked,
+        seal: outcome.seal?.signature
+          ? {
+              hash: outcome.seal.hash,
+              preimage: leanPreimage({ runId: row.id, questId: duel.questId, lean: outcome.lean }, outcome.seal.salt),
+              signature: outcome.seal.signature,
+              explorerUrl: explorerTx(outcome.seal.signature),
+            }
+          : null,
       };
     }
     return { index, prompt: duel.prompt, a: duel.a, b: duel.b, questId: duel.questId, settled };
@@ -155,6 +169,13 @@ export async function watchView(run: Run): Promise<WatchView> {
             ...waiting.bounty,
             explorerUrl: waiting.bounty.signature ? explorerTx(waiting.bounty.signature) : null,
           },
+          seal: waiting.seal?.signature
+            ? {
+                hash: waiting.seal.hash,
+                signature: waiting.seal.signature,
+                explorerUrl: explorerTx(waiting.seal.signature),
+              }
+            : null,
         }
       : null,
     bounties: bountyList.flatMap(({ index, bounty }) =>

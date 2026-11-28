@@ -1,5 +1,5 @@
 // ChainApi against a live cluster.
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import {
   createAssociatedTokenAccountIdempotentInstruction,
   createTransferCheckedInstruction,
@@ -7,7 +7,8 @@ import {
   unpackAccount,
 } from "@solana/spl-token";
 import { PublicKey, Transaction } from "@solana/web3.js";
-import { checkSignedClaim, hashMessage } from "./claim-tx";
+import { checkSignedClaim, hashMessage, memoOf } from "./claim-tx";
+import { memoInstruction } from "./commit";
 import { loadConfig, type ChainConfig } from "./config";
 import { intakeWallet } from "./intake";
 import { arenaClient, tokenAccount, uuidBytes } from "./program";
@@ -18,9 +19,10 @@ const U64_MAX = (BigInt(1) << BigInt(64)) - BigInt(1);
 const U32_MAX = 2 ** 32 - 1;
 
 // Generous ceilings: creating a token account makes the cost vary with the player's address.
-const CREATE_UNITS = 150_000;
-const CLAIM_UNITS = 160_000;
+const CREATE_UNITS = 200_000;
+const CLAIM_UNITS = 220_000;
 const FORWARD_UNITS = 30_000;
+const SEAL_UNITS = 80_000;
 
 const now = () => Math.floor(Date.now() / 1000);
 
@@ -120,7 +122,7 @@ export function realChain(config: ChainConfig = loadConfig()): ChainApi {
       return vaultBalance(campaign, account.mint);
     },
 
-    async createBounty({ reward, maxClaims, endsAt, capRemaining }) {
+    async createBounty({ reward, maxClaims, endsAt, capRemaining, memo }) {
       checkTerms(reward, maxClaims, endsAt);
       const amount = reward * BigInt(maxClaims);
       if (amount > capRemaining) throw new Error("bounty exceeds cap");
@@ -143,13 +145,82 @@ export function realChain(config: ChainConfig = loadConfig()): ChainApi {
           ...computeBudget(CREATE_UNITS),
           instruction,
           createTransferCheckedInstruction(source, mint, vault, agent.publicKey, amount, decimals),
+          ...(memo ? [memoInstruction(memo, agent.publicKey)] : []),
         ],
         [operator, agent],
       );
       return { campaignAddress: campaign.toBase58(), amount, signature };
     },
 
-    async buildClaimTx({ campaignAddress, player, questId }) {
+    async sealMemo(memo) {
+      const agent = config.agent();
+      const signature = await sendInstructions(
+        connection,
+        [...computeBudget(SEAL_UNITS), memoInstruction(memo, agent.publicKey)],
+        [operator, agent],
+      );
+      return { signature };
+    },
+
+    voteSalt(voteId) {
+      return createHmac("sha256", operator.secretKey.subarray(0, 32))
+        .update("arena-vote-salt:v1")
+        .update(voteId)
+        .digest("hex");
+    },
+
+    async buildOrderTx({ payer, reward, maxClaims, endsAt }) {
+      checkTerms(reward, maxClaims, endsAt);
+      const wallet = new PublicKey(payer);
+      if (!PublicKey.isOnCurve(wallet.toBytes()) || wallet.equals(operator.publicKey)) {
+        throw new Error("payer must be a user wallet");
+      }
+      const amount = reward * BigInt(maxClaims);
+      const source = tokenAccount(mint, wallet);
+      const [held, { decimals }] = await Promise.all([balanceOf(source), getMint(connection, mint)]);
+      if (held < amount) throw new Error(`payer holds ${held} base units, the order needs ${amount}`);
+
+      const { campaign, vault, instruction } = await newCampaign({ creator: wallet, reward, maxClaims, endsAt });
+      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
+      const transaction = new Transaction({ blockhash, lastValidBlockHeight, feePayer: operator.publicKey });
+      // One transaction: the operator pays rent only when the payer's tokens arrive with it.
+      transaction.add(
+        ...computeBudget(CREATE_UNITS),
+        instruction,
+        createTransferCheckedInstruction(source, mint, vault, wallet, amount, decimals),
+      );
+      transaction.partialSign(operator);
+      return {
+        txBase64: transaction.serialize({ requireAllSignatures: false }).toString("base64"),
+        messageHash: hashMessage(transaction.serializeMessage()),
+        campaignAddress: campaign.toBase58(),
+        vaultAddress: vault.toBase58(),
+      };
+    },
+
+    async receiptsOf(wallet) {
+      return arena.receiptsOf(new PublicKey(wallet));
+    },
+
+    async landedClaim(signature) {
+      const found = await connection.getTransaction(signature, {
+        commitment: "confirmed",
+        maxSupportedTransactionVersion: 0,
+      });
+      if (!found || found.meta?.err) return null;
+      const { message } = found.transaction;
+      return { messageHash: hashMessage(message.serialize()), memo: memoOf(message) };
+    },
+
+    async findClaim({ campaignAddress, player, questId }) {
+      const receipt = arena.receiptAddress(new PublicKey(campaignAddress), new PublicKey(player), uuidBytes(questId));
+      if (!(await connection.getAccountInfo(receipt))) return null;
+      const history = await connection.getSignaturesForAddress(receipt, { limit: 20 }, "confirmed");
+      // Newest first; the oldest successful one created the receipt.
+      return history.findLast((entry) => !entry.err)?.signature ?? null;
+    },
+
+    async buildClaimTx({ campaignAddress, player, questId, memo, bonus }) {
       const campaign = new PublicKey(campaignAddress);
       const wallet = new PublicKey(player);
       if (!PublicKey.isOnCurve(wallet.toBytes()) || wallet.equals(operator.publicKey)) {
@@ -180,6 +251,23 @@ export function realChain(config: ChainConfig = loadConfig()): ChainApi {
       const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
       const transaction = new Transaction({ blockhash, lastValidBlockHeight, feePayer: operator.publicKey });
       transaction.add(...computeBudget(CLAIM_UNITS), instruction);
+      if (memo) transaction.add(memoInstruction(memo, wallet));
+      if (bonus && bonus > BigInt(0)) {
+        const own = tokenAccount(account.mint, operator.publicKey);
+        if ((await balanceOf(own)) >= bonus) {
+          const { decimals } = await getMint(connection, account.mint);
+          transaction.add(
+            createTransferCheckedInstruction(
+              own,
+              account.mint,
+              tokenAccount(account.mint, wallet), // created by the claim above if missing
+              operator.publicKey,
+              bonus,
+              decimals,
+            ),
+          );
+        }
+      }
       transaction.partialSign(operator);
       return {
         txBase64: transaction.serialize({ requireAllSignatures: false }).toString("base64"),
@@ -188,8 +276,8 @@ export function realChain(config: ChainConfig = loadConfig()): ChainApi {
     },
 
     async submitClaimTx({ signedTxBase64, expectedMessageHash }) {
-      const { raw, signature, blockhash } = checkSignedClaim(signedTxBase64, expectedMessageHash);
-      return { signature: await sendSigned(connection, raw, signature, blockhash) };
+      const { raw, signature, blockhash, memo } = checkSignedClaim(signedTxBase64, expectedMessageHash);
+      return { signature: await sendSigned(connection, raw, signature, blockhash), memo };
     },
   };
 }

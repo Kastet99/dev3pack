@@ -28,8 +28,23 @@ export async function reusableBounty(questId: string): Promise<Bounty | null> {
   };
 }
 
+/** Writes Byte's sealed lean on its own. Never throws: a duel does not wait on the chain. */
+export async function sealAlone(memo: string): Promise<string | null> {
+  try {
+    return (await chain().sealMemo(memo)).signature;
+  } catch (error) {
+    console.error("[byte] seal failed", error);
+    return null;
+  }
+}
+
 /** Never throws. `capRemaining` is what is left of this run's budget. */
-export async function createBounty(runId: string, questId: string, capRemaining: bigint): Promise<Bounty> {
+export async function createBounty(
+  runId: string,
+  questId: string,
+  capRemaining: bigint,
+  memo?: string,
+): Promise<Bounty> {
   const config = byteConfig();
   const spendId = randomUUID();
   try {
@@ -50,6 +65,7 @@ export async function createBounty(runId: string, questId: string, capRemaining:
       maxClaims: config.maxClaims,
       endsAt,
       capRemaining,
+      memo,
     });
     const now = new Date().toISOString();
     await db().insert("campaigns", {

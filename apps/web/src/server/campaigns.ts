@@ -4,6 +4,8 @@ import { chain } from "@/lib/chain";
 import { db } from "./db";
 import { HttpError } from "./http";
 import { cardsFor, count } from "./quests";
+import { seekerVotes } from "./seeker-votes";
+import { signedVoteIds } from "./signed-votes";
 import { tasteGap } from "./taste-gap";
 
 export async function createCampaign(input: CampaignInput): Promise<CampaignResult> {
@@ -96,10 +98,12 @@ export async function campaignResults(address: string) {
   });
   const claims = await db().find("claims", { eq: { campaign_address: address, status: "submitted" } });
 
+  const signed = await signedVoteIds(votes);
+  const seeker = await seekerVotes(votes);
   const balance = await vaultBalance(address);
 
   return {
-    note: "Solana devnet. Wallets and timestamps are removed; emails, links, handles and long numbers are masked in written reasons.",
+    note: "Solana devnet. Wallets and timestamps are removed; emails, links, handles and long numbers are masked in written reasons. Signed votes are those whose fingerprint the voter signed on Solana with the reward claim.",
     fixtureData: quests.some((q) => q.is_fixture),
     campaign: {
       address: campaign.address,
@@ -129,6 +133,9 @@ export async function campaignResults(address: string) {
         votesA: t.a,
         votesB: t.b,
         total: t.total,
+        signedVotes: mine.filter((v) => signed.has(v.id)).length,
+        /** Distinct Seeker Genesis Tokens behind these votes: one per device. */
+        seekerDevices: new Set(mine.flatMap((v) => seeker.get(v.id) ?? [])).size,
         byteLean: lean,
         tasteGap: lean ? tasteGap(t, lean) : null,
         // Sorted so the order reveals nothing about who voted when.

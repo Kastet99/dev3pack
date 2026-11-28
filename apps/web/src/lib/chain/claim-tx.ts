@@ -1,13 +1,21 @@
 // Checks a wallet-signed claim before it is broadcast.
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { utils } from "@anchor-lang/core";
-import { PACKET_DATA_SIZE, VersionedTransaction } from "@solana/web3.js";
+import { PACKET_DATA_SIZE, VersionedMessage, VersionedTransaction } from "@solana/web3.js";
+import { MEMO_PROGRAM_ID } from "./commit";
 
 // DER header of an Ed25519 SubjectPublicKeyInfo; the 32 raw key bytes follow it.
 const ED25519_SPKI = Buffer.from("302a300506032b6570032100", "hex");
 
 export function hashMessage(message: Uint8Array): string {
   return createHash("sha256").update(message).digest("hex");
+}
+
+export function memoOf(message: VersionedMessage): string | null {
+  const memo = message.compiledInstructions.find((i) =>
+    message.staticAccountKeys[i.programIdIndex]?.equals(MEMO_PROGRAM_ID),
+  );
+  return memo ? Buffer.from(memo.data).toString("utf8") : null;
 }
 
 /** Throws unless the message is exactly the expected one and every required signature verifies. */
@@ -41,5 +49,10 @@ export function checkSignedClaim(signedTxBase64: string, expectedMessageHash: st
     }
   });
 
-  return { raw, signature: utils.bytes.bs58.encode(signatures[0]), blockhash: message.recentBlockhash };
+  return {
+    raw,
+    signature: utils.bytes.bs58.encode(signatures[0]),
+    blockhash: message.recentBlockhash,
+    memo: memoOf(message),
+  };
 }

@@ -1,6 +1,7 @@
 // Rule checks the live player script cannot reach (timeouts, failed payments, races, caps).
 //   pnpm exec jiti scripts/byte-rules.test.ts      (uses a throwaway local store)
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { rmSync } from "node:fs";
 
 process.env.DATA_FILE = ".data/rules-test.json";
@@ -63,6 +64,12 @@ async function main() {
   run = await engine.loadRun(run.row.id);
   assert.equal(run.state.waiting?.bounty.status, "funded");
   assert.equal(BigInt(run.state.runBudget) - BigInt(run.state.budget), BigInt(500000));
+  const sealed = run.state.waiting!.seal!;
+  assert.equal(sealed.signature, run.state.waiting!.bounty.signature, "a new bounty carries the seal");
+  const open = JSON.stringify(await watchView(run));
+  assert.ok(open.includes(sealed.hash), "the hash is public while waiting");
+  assert.ok(!open.includes(sealed.salt), "the salt stays secret while waiting");
+  assert.ok(!JSON.stringify(await stateView(request, run)).includes(sealed.salt));
 
   // 3. Ending mid-wait closes the run without revealing the lean.
   run = await engine.endRun(run);
@@ -85,6 +92,11 @@ async function main() {
   const first = run.state.history[0];
   assert.equal(first.outcome, "matched");
   assert.equal(first.points, 1);
+  // The bounty was refused by the cap, so the seal went alone, and it now opens.
+  const proof = (await watchView(run)).past[0].settled!.seal!;
+  assert.equal(createHash("sha256").update(proof.preimage).digest("hex"), proof.hash);
+  assert.deepEqual(JSON.parse(proof.preimage).slice(0, 4), ["founder-arena/byte-lean/v1", run.row.id, first.questId, "a"]);
+  assert.ok(proof.signature.startsWith("mock-seal-"));
 
   // 6. A run without the start key can still ask, but spends nothing.
   delete process.env.BYTE_DAILY_BUDGET;
@@ -96,6 +108,7 @@ async function main() {
   assert.equal(run.state.waiting?.bounty.status, "failed");
   assert.equal(run.state.budget, run.state.runBudget);
   assert.equal((await db().find("bounty_spend")).length, spends, "no spend recorded");
+  assert.equal(run.state.waiting?.seal, null, "a practice run writes nothing on chain");
 
   rmSync(process.env.DATA_FILE!, { force: true });
   console.log("byte rules: all checks passed");
