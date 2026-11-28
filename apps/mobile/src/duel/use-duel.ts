@@ -62,8 +62,9 @@ export function useDuel(wallet: string, building: BuildingId, questId?: string) 
     // Fetching on mount: the state it sets is this hook's own loading state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load({ resume: true })
+    const activeGeneration = generation.current
     return () => {
-      generation.current++
+      if (generation.current === activeGeneration) generation.current++
     }
   }, [load])
 
