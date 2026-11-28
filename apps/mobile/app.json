@@ -2,22 +2,24 @@
   "expo": {
     "name": "Founder Arena",
     "slug": "founder-arena",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "founderarena",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#07051a",
+    "backgroundColor": "#29251e",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#07051a",
+        "backgroundColor": "#b0794e",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "xyz.founderarena.app",
-      "versionCode": 1,
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
+      "versionCode": 2,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       "expo-font",
@@ -28,7 +30,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#07051a"
+          "backgroundColor": "#29251e"
         }
       ],
       "expo-status-bar",

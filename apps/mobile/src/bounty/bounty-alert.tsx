@@ -44,7 +44,7 @@ export function BountyAlert({ news, onJudge, onDismiss }: { news: BountyNews; on
           <Text style={styles.close}>✕</Text>
         </Pressable>
       </View>
-      <NeonButton accent={colors.cyan} label="Judge now" onPress={onJudge} />
+      <NeonButton accent={colors.teal} label="Judge now" onPress={onJudge} />
       {onChain ? (
         <Pressable
           accessibilityRole="link"
@@ -66,17 +66,17 @@ const styles = StyleSheet.create({
     right: 12,
     gap: 12,
     padding: 16,
-    borderRadius: 22,
-    borderWidth: 2,
-    borderColor: colors.cyan,
-    backgroundColor: '#07203cf5',
-    boxShadow: `0px 0px 34px ${colors.cyan}aa`,
+    borderRadius: 4,
+    borderWidth: 4,
+    borderColor: colors.teal,
+    backgroundColor: '#1d332ff7',
+    boxShadow: `6px 6px 0px ${colors.ink}`,
     zIndex: 60,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   bot: { fontSize: 32 },
-  title: { color: colors.cyan, fontFamily: fonts.display, fontSize: 14, letterSpacing: 1 },
+  title: { color: colors.teal, fontFamily: fonts.display, fontSize: 14, letterSpacing: 1 },
   text: { color: colors.text, fontFamily: fonts.body, fontSize: 14 },
   close: { color: colors.muted, fontSize: 18 },
-  link: { color: colors.cyan, fontFamily: fonts.bold, fontSize: 12, textAlign: 'center' },
+  link: { color: colors.teal, fontFamily: fonts.bold, fontSize: 12, textAlign: 'center' },
 })

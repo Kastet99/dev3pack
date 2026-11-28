@@ -1,12 +1,13 @@
 // Dynamic parts of the Expo config. Static values live in app.json.
 // Expo loads `.env` before evaluating this file.
 module.exports = ({ config }) => {
-  const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? ''
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'https://founder-arena-eta.vercel.app'
   return {
     ...config,
     plugins: [
       ...config.plugins,
       './plugins/with-low-memory-build',
+      './plugins/with-localhost-http',
       [
         'expo-build-properties',
         {

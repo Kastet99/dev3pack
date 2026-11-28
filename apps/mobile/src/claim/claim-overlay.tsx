@@ -6,7 +6,8 @@ import { useSound } from '@/src/audio/sound'
 import { useAppState } from '@/src/state/app-state'
 import { Ballot, dropBallot, saveBallot } from '@/src/state/ballots'
 import { Body, Chip, NeonButton, Title } from '@/src/ui/components'
-import { colors, fonts, formatUsdc } from '@/src/ui/theme'
+import { addEarnings } from '@/src/state/earnings'
+import { colors, fonts, formatUsdc, slab, stamp } from '@/src/ui/theme'
 import { useWallet } from '@/src/wallet/use-wallet'
 import { CoinBurst } from './coin-burst'
 import { ClaimOutcome, ClaimStage, runClaim } from './run-claim'
@@ -60,6 +61,8 @@ export function ClaimOverlay({ ballot, onClose }: { ballot: Ballot; onClose: (pa
       await saveBallot(owner, { ...ballot, signedTx: signedTx.current })
     }
     if (result.status === 'paid') {
+      // Only money that really moved goes on the counter.
+      if (!result.practice) await addEarnings(owner, ballot.reward)
       sound.play('coins')
       sound.announce('paid')
     } else {
@@ -102,21 +105,22 @@ export function ClaimOverlay({ ballot, onClose }: { ballot: Ballot; onClose: (pa
           </>
         ) : outcome.status === 'paid' ? (
           <>
-            {outcome.practice ? <Chip color={colors.gold} label={api.mode === 'demo' ? 'DEMO · NOTHING PAID' : 'MOCK CHAIN · NOTHING PAID'} /> : null}
-            <Animated.Text entering={ZoomIn.springify().damping(9)} style={styles.amount}>
-              +{reward}
-            </Animated.Text>
-            <Text style={styles.unit}>{outcome.practice ? 'PRACTICE USDC' : 'DEVNET USDC'}</Text>
-            <Title style={styles.center}>{outcome.practice ? 'Practice run complete' : 'Paid!'}</Title>
+            {outcome.practice ? <Chip color={colors.gold} label={api.mode === 'demo' ? 'DEMO · NOTHING PAID' : 'MOCK CHAIN · NOTHING PAID'} style={{ alignSelf: 'center' }} /> : null}
+            <Animated.View entering={ZoomIn.springify().damping(8)} style={styles.payday}>
+              <Text style={styles.paydayTitle} adjustsFontSizeToFit numberOfLines={1}>
+                {outcome.practice ? 'PRACTICE RUN' : 'PAYDAY!'}
+              </Text>
+              <Text style={styles.amount}>+ ${reward}</Text>
+              <Text style={styles.unit}>{outcome.practice ? 'WOULD HAVE BEEN DEVNET USDC' : 'DEVNET USDC IN YOUR WALLET'}</Text>
+            </Animated.View>
             {outcome.explorerUrl ? (
               <NeonButton
-                accent={colors.cyan}
-                kind="ghost"
+                accent={colors.teal}
                 label="View on Solana Explorer ↗"
                 onPress={() => Linking.openURL(outcome.explorerUrl).catch(console.warn)}
               />
             ) : null}
-            <NeonButton accent={colors.gold} label="Nice" onPress={() => onClose(true)} />
+            <NeonButton accent={colors.gold} label="Back to the streets" onPress={() => onClose(true)} />
           </>
         ) : (
           <>
@@ -138,25 +142,20 @@ export function ClaimOverlay({ ballot, onClose }: { ballot: Ballot; onClose: (pa
 }
 
 const styles = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: '#05030fe8', justifyContent: 'center', padding: 24, zIndex: 40 },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: '#17110be8', justifyContent: 'center', padding: 22, zIndex: 40 },
   card: {
     gap: 14,
     alignItems: 'stretch',
     backgroundColor: colors.panel,
-    borderWidth: 2,
+    borderWidth: 4,
     borderColor: colors.gold,
-    borderRadius: 26,
-    padding: 24,
-    boxShadow: `0px 0px 40px ${colors.gold}66`,
+    borderRadius: 6,
+    padding: 22,
+    ...slab(8),
   },
   center: { textAlign: 'center' },
-  amount: {
-    color: colors.gold,
-    fontFamily: fonts.display,
-    fontSize: 56,
-    textAlign: 'center',
-    textShadowColor: colors.gold,
-    textShadowRadius: 24,
-  },
-  unit: { color: colors.muted, fontFamily: fonts.heading, fontSize: 12, letterSpacing: 3, textAlign: 'center' },
+  payday: { alignItems: 'center', marginHorizontal: -22, paddingVertical: 10, backgroundColor: colors.ink },
+  paydayTitle: { color: colors.gold, fontFamily: fonts.display, fontSize: 68, lineHeight: 86, textAlign: 'center', paddingHorizontal: 12, ...stamp(5) },
+  amount: { color: colors.money, fontFamily: fonts.display, fontSize: 52, lineHeight: 66, textAlign: 'center' },
+  unit: { color: colors.text, fontFamily: fonts.heading, fontSize: 12, letterSpacing: 2.5, textAlign: 'center' },
 })

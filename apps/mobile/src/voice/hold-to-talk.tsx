@@ -134,7 +134,7 @@ export function HoldToTalk({ onTranscript, disabled }: { onTranscript: (text: st
           text, and the recording is deleted. We keep only the text with your vote.
         </Body>
         <NeonButton
-          accent={colors.cyan}
+          accent={colors.teal}
           label="I agree"
           onPress={() => {
             update({ voiceConsent: true })
@@ -162,7 +162,7 @@ export function HoldToTalk({ onTranscript, disabled }: { onTranscript: (text: st
         style={[styles.mic, recording && styles.micLive, disabled && { opacity: 0.4 }]}
       >
         {recording ? <Animated.View style={[styles.halo, halo]} /> : null}
-        {phase === 'transcribing' ? <ActivityIndicator color={colors.cyan} /> : null}
+        {phase === 'transcribing' ? <ActivityIndicator color={colors.teal} /> : null}
         <Text style={[styles.micText, recording && { color: colors.bg }]}>
           {recording ? '● LISTENING, RELEASE TO SEND' : phase === 'transcribing' ? 'TRANSCRIBING' : '🎙  HOLD TO TALK'}
         </Text>
@@ -176,18 +176,18 @@ const styles = StyleSheet.create({
   wrap: { gap: 6 },
   mic: {
     minHeight: 50,
-    borderRadius: 25,
-    borderWidth: 2,
-    borderColor: colors.cyan,
+    borderRadius: 4,
+    borderWidth: 3,
+    borderColor: colors.teal,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 10,
   },
-  micLive: { backgroundColor: colors.cyan },
-  halo: { ...StyleSheet.absoluteFill, borderRadius: 25, borderWidth: 3, borderColor: colors.cyan },
-  micText: { color: colors.cyan, fontFamily: fonts.heading, fontSize: 12, letterSpacing: 1 },
+  micLive: { backgroundColor: colors.teal },
+  halo: { ...StyleSheet.absoluteFill, borderRadius: 4, borderWidth: 3, borderColor: colors.teal },
+  micText: { color: colors.teal, fontFamily: fonts.heading, fontSize: 12, letterSpacing: 1 },
   hint: { color: colors.muted, fontFamily: fonts.body, fontSize: 13, textAlign: 'center' },
-  consent: { gap: 10, borderWidth: 1, borderColor: colors.cyan, borderRadius: 18, padding: 16 },
-  consentTitle: { color: colors.cyan, fontFamily: fonts.heading, fontSize: 14 },
+  consent: { gap: 10, borderWidth: 3, borderColor: colors.teal, borderRadius: 4, padding: 16 },
+  consentTitle: { color: colors.teal, fontFamily: fonts.heading, fontSize: 14 },
 })

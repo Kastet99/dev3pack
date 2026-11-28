@@ -94,7 +94,7 @@
     {
       "id": "vc_arena",
       "label": "VC ARENA",
-      "color": "#ffb938",
+      "color": "#e7b15c",
       "locked": false,
       "door": "arena_door",
       "center": {
@@ -109,15 +109,15 @@
       },
       "sign": {
         "x": 540,
-        "y": 732,
-        "w": 318,
-        "h": 70
+        "y": 724,
+        "w": 241,
+        "h": 76
       }
     },
     {
       "id": "design_studio",
       "label": "DESIGN STUDIO",
-      "color": "#ff3fd0",
+      "color": "#e2703f",
       "locked": false,
       "door": "design_door",
       "center": {
@@ -133,14 +133,14 @@
       "sign": {
         "x": 267,
         "y": 1037,
-        "w": 359,
-        "h": 61
+        "w": 288,
+        "h": 66
       }
     },
     {
       "id": "byte_studio",
       "label": "BYTE STUDIO",
-      "color": "#35e8ff",
+      "color": "#4f9e93",
       "locked": false,
       "door": "byte_door",
       "center": {
@@ -155,15 +155,15 @@
       },
       "sign": {
         "x": 807,
-        "y": 1229,
-        "w": 325,
-        "h": 62
+        "y": 1237,
+        "w": 259,
+        "h": 68
       }
     },
     {
       "id": "product_lab",
       "label": "PRODUCT LAB",
-      "color": "#9dff6a",
+      "color": "#8f9460",
       "locked": true,
       "door": "lab_door",
       "center": {
@@ -178,15 +178,15 @@
       },
       "sign": {
         "x": 255,
-        "y": 1542,
-        "w": 314,
-        "h": 58
+        "y": 1538,
+        "w": 245,
+        "h": 62
       }
     },
     {
       "id": "office",
       "label": "OFFICE",
-      "color": "#8f9bff",
+      "color": "#9a7f6c",
       "locked": true,
       "door": "office_door",
       "center": {
@@ -201,34 +201,10 @@
       },
       "sign": {
         "x": 805,
-        "y": 1749,
-        "w": 176,
-        "h": 58
+        "y": 1747,
+        "w": 146,
+        "h": 62
       }
-    }
-  ],
-  "flicker": [
-    {
-      "x": 347,
-      "y": 895,
-      "r": 90,
-      "color": "#ff3fd0"
-    },
-    {
-      "x": 887,
-      "y": 1053,
-      "r": 70,
-      "color": "#ff3b6b"
-    }
-  ],
-  "searchlights": [
-    {
-      "x": 320,
-      "y": 640
-    },
-    {
-      "x": 760,
-      "y": 640
     }
   ]
 }

@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import type { Card, Side } from '@/src/contracts/api'
-import { colors, fonts } from '@/src/ui/theme'
+import { colors, fonts, slab, stamp } from '@/src/ui/theme'
 
-export const sideColor: Record<Side, string> = { a: colors.magenta, b: colors.cyan }
+export const sideColor: Record<Side, string> = { a: colors.orange, b: colors.teal }
 
 export function FighterCard({
   card,
@@ -36,24 +36,24 @@ export function FighterCard({
         onPress={onPress}
         style={[
           styles.card,
-          { borderColor: selected ? accent : colors.line },
-          selected && { boxShadow: `0px 0px 24px ${accent}aa`, transform: [{ scale: 1.02 }] },
+          { borderColor: colors.ink, ...slab(selected ? 7 : 4) },
+          selected && { borderColor: accent, transform: [{ scale: 1.02 }] },
           dimmed && { opacity: 0.55 },
         ]}
       >
-        <View style={[styles.poster, { backgroundColor: `${accent}22` }]}>
+        <View style={[styles.poster, { backgroundColor: accent }]}>
           {image ? (
             <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setBroken(true)} />
           ) : (
             <>
-              <Text style={[styles.initial, { color: accent }]}>{card.name.slice(0, 1).toUpperCase()}</Text>
+              <Text style={styles.initial}>{card.name.slice(0, 1).toUpperCase()}</Text>
               <Text style={styles.description} numberOfLines={4}>
                 {card.description}
               </Text>
             </>
           )}
-          <View style={[styles.badge, { backgroundColor: accent }]}>
-            <Text style={styles.badgeText}>{side.toUpperCase()}</Text>
+          <View style={styles.badge}>
+            <Text style={[styles.badgeText, { color: accent }]}>{side.toUpperCase()}</Text>
           </View>
         </View>
         <View style={styles.info}>
@@ -64,7 +64,7 @@ export function FighterCard({
             {card.oneLiner}
           </Text>
           {card.claims.slice(0, 3).map((claim) => (
-            <Text key={claim} style={[styles.claim, { borderColor: `${accent}66` }]} numberOfLines={2}>
+            <Text key={claim} style={styles.claim} numberOfLines={2}>
               {claim}
             </Text>
           ))}
@@ -84,33 +84,34 @@ export function FighterCard({
 }
 
 const styles = StyleSheet.create({
-  column: { flex: 1, gap: 8 },
-  card: { flex: 1, borderRadius: 18, borderWidth: 2, overflow: 'hidden', backgroundColor: colors.panelRaised },
-  poster: { height: 150, alignItems: 'center', justifyContent: 'center', padding: 10 },
-  initial: { fontFamily: fonts.display, fontSize: 44 },
-  description: { color: colors.text, fontFamily: fonts.body, fontSize: 11, textAlign: 'center', opacity: 0.85 },
+  column: { flex: 1, gap: 10 },
+  card: { flex: 1, borderRadius: 4, borderWidth: 4, overflow: 'hidden', backgroundColor: colors.paper },
+  poster: { height: 150, alignItems: 'center', justifyContent: 'center', padding: 10, borderBottomWidth: 4, borderColor: colors.ink },
+  initial: { color: colors.text, fontFamily: fonts.display, fontSize: 58, lineHeight: 74, ...stamp(4) },
+  description: { color: colors.ink, fontFamily: fonts.bold, fontSize: 11, textAlign: 'center' },
   badge: {
     position: 'absolute',
-    top: 8,
-    left: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    top: 6,
+    left: 6,
+    width: 32,
+    height: 32,
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: colors.bg, fontFamily: fonts.display, fontSize: 13 },
-  info: { padding: 10, gap: 6 },
-  name: { color: colors.text, fontFamily: fonts.heading, fontSize: 14 },
-  line: { color: colors.muted, fontFamily: fonts.body, fontSize: 13, lineHeight: 17 },
+  badgeText: { fontFamily: fonts.display, fontSize: 18 },
+  info: { padding: 9, gap: 6 },
+  name: { color: colors.ink, fontFamily: fonts.display, fontSize: 19 },
+  line: { color: '#4a3b26', fontFamily: fonts.body, fontSize: 14, lineHeight: 19 },
   claim: {
-    color: colors.text,
-    fontFamily: fonts.body,
-    fontSize: 11,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    color: colors.ink,
+    fontFamily: fonts.bold,
+    fontSize: 12,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    backgroundColor: '#ecd9a8',
   },
-  link: { fontFamily: fonts.bold, fontSize: 12, textAlign: 'center' },
+  link: { fontFamily: fonts.heading, fontSize: 13, textAlign: 'center' },
 })

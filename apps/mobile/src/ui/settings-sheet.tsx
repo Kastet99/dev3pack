@@ -48,8 +48,8 @@ export function SettingsSheet({ onClose, onTour }: { onClose: () => void; onTour
                 <Text selectable style={styles.mono}>
                   {wallet.address}
                 </Text>
-                <NeonButton accent={colors.cyan} kind="ghost" label="Sign a test message" onPress={() => void run('Message', async () => `signed ${(await wallet.signTestMessage()).slice(0, 16)}…`)} />
-                <NeonButton accent={colors.cyan} kind="ghost" label="Sign a test transaction" onPress={() => void run('Transaction', wallet.signTestTransaction)} />
+                <NeonButton accent={colors.teal} kind="ghost" label="Sign a test message" onPress={() => void run('Message', async () => `signed ${(await wallet.signTestMessage()).slice(0, 16)}…`)} />
+                <NeonButton accent={colors.teal} kind="ghost" label="Sign a test transaction" onPress={() => void run('Transaction', wallet.signTestTransaction)} />
                 <NeonButton
                   accent={colors.muted}
                   kind="ghost"
@@ -81,7 +81,7 @@ export function SettingsSheet({ onClose, onTour }: { onClose: () => void; onTour
             />
             {!urlOk ? <Body style={[styles.small, { color: colors.danger }]}>Start with http:// or https://</Body> : null}
             <NeonButton
-              accent={colors.cyan}
+              accent={colors.teal}
               label="Save and check"
               disabled={!urlOk}
               onPress={() => {
@@ -129,21 +129,21 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
   return (
     <View style={styles.toggle}>
       <Body>{label}</Body>
-      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.cyan, false: colors.line }} thumbColor="#ffffff" />
+      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.teal, false: colors.line }} thumbColor="#ffffff" />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  sheet: { ...StyleSheet.absoluteFill, backgroundColor: '#0b0724fa', zIndex: 30 },
+  sheet: { ...StyleSheet.absoluteFill, backgroundColor: '#29251efc', zIndex: 30 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 8 },
   close: { color: colors.text, fontSize: 20 },
   content: { padding: 18, gap: 16 },
-  section: { gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 16, backgroundColor: colors.panel },
+  section: { gap: 10, borderWidth: 3, borderColor: colors.line, borderRadius: 4, padding: 16, backgroundColor: colors.panel },
   sectionTitle: { color: colors.muted, fontFamily: fonts.heading, fontSize: 11, letterSpacing: 2 },
-  mono: { color: colors.cyan, fontFamily: fonts.bold, fontSize: 13 },
+  mono: { color: colors.teal, fontFamily: fonts.bold, fontSize: 13 },
   small: { color: colors.muted, fontSize: 13 },
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, color: colors.text, fontFamily: fonts.body },
+  input: { borderWidth: 2, borderColor: colors.line, borderRadius: 4, paddingHorizontal: 12, paddingVertical: 10, color: colors.text, fontFamily: fonts.body },
   check: { color: colors.gold, fontFamily: fonts.bold, fontSize: 13 },
   toggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 })

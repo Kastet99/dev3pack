@@ -1,7 +1,7 @@
-import { ChakraPetch_500Medium } from '@expo-google-fonts/chakra-petch/500Medium'
-import { ChakraPetch_700Bold } from '@expo-google-fonts/chakra-petch/700Bold'
-import { Orbitron_700Bold } from '@expo-google-fonts/orbitron/700Bold'
-import { Orbitron_800ExtraBold } from '@expo-google-fonts/orbitron/800ExtraBold'
+import { Anton_400Regular } from '@expo-google-fonts/anton/400Regular'
+import { Oswald_400Regular } from '@expo-google-fonts/oswald/400Regular'
+import { Oswald_600SemiBold } from '@expo-google-fonts/oswald/600SemiBold'
+import { Oswald_700Bold } from '@expo-google-fonts/oswald/700Bold'
 import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
@@ -15,14 +15,14 @@ import { colors } from '@/src/ui/theme'
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    ChakraPetch_500Medium,
-    ChakraPetch_700Bold,
-    Orbitron_700Bold,
-    Orbitron_800ExtraBold,
+    Anton_400Regular,
+    Oswald_400Regular,
+    Oswald_600SemiBold,
+    Oswald_700Bold,
   })
   const loading = (
     <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center' }}>
-      <ActivityIndicator size="large" color={colors.cyan} />
+      <ActivityIndicator size="large" color={colors.teal} />
     </View>
   )
   // A font that fails to load falls back to the system face; never block the game on it.

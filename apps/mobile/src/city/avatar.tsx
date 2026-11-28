@@ -1,6 +1,8 @@
-// The player: a hooded runner drawn in Skia, animated entirely on the UI thread.
-// Local coordinates have the feet at (0, 0) and the head near y = -112.
-import { Circle, Group, LinearGradient, Oval, Path, RadialGradient, RoundedRect, Skia, vec } from '@shopify/react-native-skia'
+// The player: an original low-poly founder (backwards cap, mustard bomber,
+// laptop bag), animated entirely on the UI thread.
+// Local coordinates have the feet at (0, 0) and the head near y = -122.
+import { Group, Oval, Path, Skia, SkPath } from '@shopify/react-native-skia'
+import { useMemo } from 'react'
 import { SharedValue, useDerivedValue } from 'react-native-reanimated'
 
 export interface AvatarMotion {
@@ -15,15 +17,23 @@ export interface AvatarMotion {
   clock: SharedValue<number>
 }
 
+const INK = '#231a12'
+
+function polygon(points: number[][]): SkPath {
+  const builder = Skia.PathBuilder.Make()
+  points.forEach(([x, y], i) => (i ? builder.lineTo(x!, y!) : builder.moveTo(x!, y!)))
+  return builder.close().build()
+}
+
 export function Avatar({ x, y, facing, stride, walking, clock }: AvatarMotion) {
   // Slightly smaller further up the street, for depth.
   const place = useDerivedValue(() => {
-    const depth = 0.82 + 0.34 * Math.max(0, Math.min(1, (y.get() - 900) / 1250))
+    const depth = 0.84 + 0.36 * Math.max(0, Math.min(1, (y.get() - 900) / 1250))
     return [{ translateX: x.get() }, { translateY: y.get() }, { scale: depth }]
   })
   const body = useDerivedValue(() => {
-    const bob = walking.get() * -Math.abs(Math.sin(stride.get())) * 7
-    const breathe = (1 - walking.get()) * Math.sin(clock.get() / 520) * 1.8
+    const bob = walking.get() * -Math.abs(Math.sin(stride.get())) * 6
+    const breathe = (1 - walking.get()) * Math.sin(clock.get() / 560) * 1.6
     return [{ translateY: bob + breathe }, { scaleX: facing.get() }]
   })
 
@@ -33,62 +43,106 @@ export function Avatar({ x, y, facing, stride, walking, clock }: AvatarMotion) {
     const swing = Math.sin(stride.get() + Math.PI) * walking.get()
     const lift = Math.max(0, Math.cos(stride.get() + Math.PI)) * walking.get() * 12
     return Skia.PathBuilder.Make()
-      .moveTo(-5, -44)
-      .lineTo(-8 + swing * 12, -23 - lift / 2)
-      .lineTo(-9 + swing * 22, -3 - lift)
+      .moveTo(-7, -48)
+      .lineTo(-10 + swing * 12, -26 - lift / 2)
+      .lineTo(-11 + swing * 22, -7 - lift)
+      .build()
+  })
+  const farShoe = useDerivedValue(() => {
+    const swing = Math.sin(stride.get() + Math.PI) * walking.get()
+    const lift = Math.max(0, Math.cos(stride.get() + Math.PI)) * walking.get() * 12
+    const fx = -11 + swing * 22
+    return Skia.PathBuilder.Make()
+      .moveTo(fx - 8, -4 - lift)
+      .lineTo(fx + 10, -4 - lift)
       .build()
   })
   const nearLeg = useDerivedValue(() => {
     const swing = Math.sin(stride.get()) * walking.get()
     const lift = Math.max(0, Math.cos(stride.get())) * walking.get() * 12
     return Skia.PathBuilder.Make()
-      .moveTo(7, -44)
-      .lineTo(9 + swing * 12, -23 - lift / 2)
-      .lineTo(10 + swing * 22, -3 - lift)
+      .moveTo(8, -48)
+      .lineTo(10 + swing * 12, -26 - lift / 2)
+      .lineTo(11 + swing * 22, -7 - lift)
+      .build()
+  })
+  const nearShoe = useDerivedValue(() => {
+    const swing = Math.sin(stride.get()) * walking.get()
+    const lift = Math.max(0, Math.cos(stride.get())) * walking.get() * 12
+    const fx = 11 + swing * 22
+    return Skia.PathBuilder.Make()
+      .moveTo(fx - 8, -3 - lift)
+      .lineTo(fx + 11, -3 - lift)
       .build()
   })
   const farArm = useDerivedValue(() => {
     const swing = Math.sin(stride.get()) * walking.get()
     return Skia.PathBuilder.Make()
-      .moveTo(-12, -75)
-      .lineTo(-22 - swing * 8, -60)
-      .lineTo(-21 - swing * 19, -44)
+      .moveTo(-14, -84)
+      .lineTo(-24 - swing * 8, -67)
+      .lineTo(-23 - swing * 19, -50)
       .build()
   })
   const nearArm = useDerivedValue(() => {
     const swing = Math.sin(stride.get() + Math.PI) * walking.get()
     return Skia.PathBuilder.Make()
-      .moveTo(10, -75)
-      .lineTo(19 - swing * 8, -59)
-      .lineTo(17 - swing * 20, -43)
+      .moveTo(13, -84)
+      .lineTo(23 - swing * 8, -66)
+      .lineTo(21 - swing * 20, -49)
       .build()
   })
 
-  const ring = useDerivedValue(() => 0.5 + 0.35 * Math.sin(clock.get() / 340))
+  const shapes = useMemo(
+    () => ({
+      shadow: polygon([[-16, -2], [-78, 26], [-60, 36], [18, 6]]),
+      bag: polygon([[-34, -86], [-16, -92], [-14, -56], [-32, -52]]),
+      torso: polygon([[-19, -96], [18, -98], [24, -74], [17, -44], [-17, -43], [-24, -72]]),
+      torsoLight: polygon([[2, -97], [18, -98], [24, -74], [17, -44], [4, -44]]),
+      shirt: polygon([[2, -96], [14, -96], [9, -62]]),
+      neck: polygon([[-4, -102], [10, -102], [9, -94], [-3, -94]]),
+      head: polygon([[-12, -126], [4, -132], [19, -124], [21, -110], [12, -100], [-2, -99], [-13, -110]]),
+      headShade: polygon([[-12, -126], [-1, -122], [-2, -99], [-13, -110]]),
+      cap: polygon([[-16, -122], [-11, -137], [6, -141], [20, -133], [22, -123], [2, -127]]),
+      brim: polygon([[-14, -124], [-30, -118], [-27, -113], [-12, -117]]),
+      glasses: polygon([[4, -119], [23, -119], [21, -111], [14, -110], [12, -115], [9, -110], [5, -112]]),
+    }),
+    [],
+  )
+
+  const solid = (path: SkPath, color: string) => (
+    <>
+      <Path path={path} color={color} />
+      <Path path={path} color={INK} style="stroke" strokeWidth={3.5} strokeJoin="round" />
+    </>
+  )
+  const limb = (path: SharedValue<SkPath>, color: string, width: number) => (
+    <>
+      <Path path={path} style="stroke" strokeWidth={width + 6} strokeCap="round" strokeJoin="round" color={INK} />
+      <Path path={path} style="stroke" strokeWidth={width} strokeCap="round" strokeJoin="round" color={color} />
+    </>
+  )
 
   return (
     <Group transform={place}>
-      <Oval x={-52} y={-20} width={104} height={40}>
-        <RadialGradient c={vec(0, 0)} r={52} colors={['#35e8ffaa', '#35e8ff00']} />
-      </Oval>
-      <Oval x={-27} y={-10} width={54} height={20} color="#000000aa" />
-      <Oval x={-36} y={-15} width={72} height={30} color="#35e8ff" style="stroke" strokeWidth={3} opacity={ring} />
+      <Path path={shapes.shadow} color="#2e180855" />
+      <Oval x={-28} y={-10} width={56} height={20} color="#2e180877" />
       <Group transform={body}>
-        <Path path={farArm} style="stroke" strokeWidth={10} strokeCap="round" strokeJoin="round" color="#8a1f78" />
-        <Path path={farLeg} style="stroke" strokeWidth={12} strokeCap="round" strokeJoin="round" color="#2b2470" />
-        <RoundedRect x={-30} y={-80} width={18} height={30} r={7} color="#35e8ff" />
-        <Path path={nearLeg} style="stroke" strokeWidth={12} strokeCap="round" strokeJoin="round" color="#463bab" />
-        <RoundedRect x={-18} y={-86} width={36} height={48} r={15}>
-          <LinearGradient start={vec(-18, -86)} end={vec(18, -38)} colors={['#ff7ae0', '#c01f9c']} />
-        </RoundedRect>
-        <RoundedRect x={-2} y={-76} width={3} height={28} r={1.5} color="#ffffff88" />
-        <Path path={nearArm} style="stroke" strokeWidth={10} strokeCap="round" strokeJoin="round" color="#ff5fd6" />
-        <Circle cx={1} cy={-103} r={22} color="#ff4fd0" />
-        <Circle cx={5} cy={-101} r={16} color="#140c33" />
-        <RoundedRect x={1} y={-108} width={22} height={10} r={5} color="#aef8ff" />
-        <Circle cx={14} cy={-103} r={20} opacity={0.5}>
-          <RadialGradient c={vec(14, -103)} r={20} colors={['#35e8ff', '#35e8ff00']} />
-        </Circle>
+        {limb(farArm, '#a8741f', 10)}
+        {limb(farLeg, '#2f4a68', 13)}
+        {limb(farShoe, '#d8cfbd', 8)}
+        {solid(shapes.bag, '#4f9e93')}
+        {limb(nearLeg, '#42668c', 13)}
+        {limb(nearShoe, '#fff6e4', 9)}
+        {solid(shapes.torso, '#c98a28')}
+        <Path path={shapes.torsoLight} color="#efb443" />
+        <Path path={shapes.shirt} color="#fff4d8" />
+        {limb(nearArm, '#efb443', 10)}
+        {solid(shapes.neck, '#9a6240')}
+        {solid(shapes.head, '#c4875a')}
+        <Path path={shapes.headShade} color="#9a6240" />
+        {solid(shapes.brim, '#2f5c44')}
+        {solid(shapes.cap, '#3f7a57')}
+        <Path path={shapes.glasses} color={INK} />
       </Group>
     </Group>
   )

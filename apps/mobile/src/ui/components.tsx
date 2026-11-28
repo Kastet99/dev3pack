@@ -2,12 +2,12 @@ import { PropsWithChildren, useEffect } from 'react'
 import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
 import { useSound } from '@/src/audio/sound'
-import { colors, fonts } from './theme'
+import { colors, fonts, slab, stamp } from './theme'
 
 export function NeonButton({
   label,
   onPress,
-  accent = colors.magenta,
+  accent = colors.orange,
   kind = 'solid',
   disabled,
   busy,
@@ -34,20 +34,21 @@ export function NeonButton({
       }}
       style={({ pressed }) => [
         styles.button,
-        { borderColor: accent, backgroundColor: solid ? accent : 'transparent' },
-        solid && { boxShadow: `0px 0px 18px ${accent}88` },
+        solid
+          ? { borderColor: colors.ink, backgroundColor: accent, ...slab(5) }
+          : { borderColor: accent, backgroundColor: '#17110b66' },
         pressed && styles.pressed,
         (disabled || busy) && styles.disabled,
         style,
       ]}
     >
-      {busy ? <ActivityIndicator color={solid ? colors.bg : accent} /> : null}
-      <Text style={[styles.buttonText, { color: solid ? colors.bg : accent }]}>{label}</Text>
+      {busy ? <ActivityIndicator color={solid ? colors.ink : accent} /> : null}
+      <Text style={[styles.buttonText, { color: solid ? colors.ink : accent }]}>{label}</Text>
     </Pressable>
   )
 }
 
-export function Chip({ label, color = colors.cyan, style }: { label: string; color?: string; style?: StyleProp<ViewStyle> }) {
+export function Chip({ label, color = colors.teal, style }: { label: string; color?: string; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.chip, { borderColor: color }, style]}>
       <Text style={[styles.chipText, { color }]}>{label}</Text>
@@ -77,7 +78,7 @@ export function Shimmer({ style }: { style?: StyleProp<ViewStyle> }) {
 export function Notice({
   title,
   message,
-  accent = colors.cyan,
+  accent = colors.teal,
   actions,
 }: {
   title: string
@@ -106,33 +107,33 @@ export function Notice({
 const styles = StyleSheet.create({
   button: {
     minHeight: 52,
-    borderRadius: 16,
-    borderWidth: 2,
+    borderRadius: 4,
+    borderWidth: 3,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
   },
-  pressed: { transform: [{ scale: 0.97 }] },
+  pressed: { transform: [{ translateX: 3 }, { translateY: 3 }], boxShadow: `1px 1px 0px ${colors.ink}` },
   disabled: { opacity: 0.45 },
-  buttonText: { fontFamily: fonts.heading, fontSize: 14, letterSpacing: 1, textTransform: 'uppercase' },
+  buttonText: { fontFamily: fonts.heading, fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase' },
   chip: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: '#0b0724cc',
+    borderWidth: 2,
+    borderRadius: 3,
+    paddingHorizontal: 9,
+    paddingVertical: 2,
+    backgroundColor: '#17110be0',
   },
   chipText: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1 },
   body: { color: colors.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 21 },
-  title: { color: colors.text, fontFamily: fonts.display, fontSize: 19, letterSpacing: 1 },
-  shimmer: { backgroundColor: colors.panelRaised, borderRadius: 16 },
+  title: { color: colors.text, fontFamily: fonts.display, fontSize: 24, letterSpacing: 0.5, ...stamp(3) },
+  shimmer: { backgroundColor: colors.panelRaised, borderRadius: 4 },
   notice: {
     gap: 14,
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 22,
+    borderWidth: 3,
+    borderRadius: 6,
     backgroundColor: colors.panel,
     padding: 24,
   },

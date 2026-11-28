@@ -52,8 +52,8 @@
     "apk": "../../scripts/heavy.sh tools/build-apk.sh"
   },
   "dependencies": {
-    "@expo-google-fonts/chakra-petch": "^0.4.1",
-    "@expo-google-fonts/orbitron": "^0.4.2",
+    "@expo-google-fonts/anton": "^0.4.2",
+    "@expo-google-fonts/oswald": "^0.4.2",
     "@expo/metro-runtime": "~58.0.15",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@shopify/react-native-skia": "2.14.0",

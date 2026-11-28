@@ -9,7 +9,8 @@
     "voice": "node generate-voice.mjs"
   },
   "dependencies": {
-    "@expo-google-fonts/orbitron": "^0.4.0",
+    "@expo-google-fonts/anton": "^0.4.2",
+    "@expo-google-fonts/oswald": "^0.4.2",
     "@napi-rs/canvas": "^0.1.80"
   }
 }

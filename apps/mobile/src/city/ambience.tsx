@@ -1,19 +1,6 @@
-// Everything that moves on top of the painting: searchlights, flicker, traffic,
-// road pulses, door beacons, locks and rain. Coordinates are painting pixels.
-import {
-  Circle,
-  Group,
-  LinearGradient,
-  Oval,
-  Path,
-  RadialGradient,
-  Rect,
-  RoundedRect,
-  SkFont,
-  Skia,
-  Text as SkiaText,
-  vec,
-} from '@shopify/react-native-skia'
+// Everything that moves on top of the painting: birds, a banner plane, evening
+// dust, door markers and the signs on closed buildings. Painting coordinates.
+import { Circle, Group, Path, RadialGradient, Skia, SkFont, SkPath, Text as SkiaText, vec } from '@shopify/react-native-skia'
 import { useMemo } from 'react'
 import { SharedValue, useDerivedValue } from 'react-native-reanimated'
 import map from './map.json'
@@ -21,225 +8,193 @@ import map from './map.json'
 type Clock = { clock: SharedValue<number> }
 type Building = (typeof map.buildings)[number]
 
+const INK = '#231a12'
+const CREAM = '#fff4d8'
 const nodes = map.nodes as Record<string, { x: number; y: number }>
 
-export function Searchlights({ clock }: Clock) {
+function polygon(points: number[][]): SkPath {
+  const builder = Skia.PathBuilder.Make()
+  points.forEach(([x, y], i) => (i ? builder.lineTo(x!, y!) : builder.moveTo(x!, y!)))
+  return builder.close().build()
+}
+
+/** A flat shape with an inked edge, matching the painting. */
+function Inked({ path, color, ink = 5 }: { path: SkPath; color: string; ink?: number }) {
   return (
-    <Group blendMode="screen">
-      {map.searchlights.map((light, i) => (
-        <Beam key={i} clock={clock} x={light.x} y={light.y} phase={i * 2.4} />
-      ))}
-    </Group>
+    <>
+      <Path path={path} color={color} />
+      <Path path={path} color={INK} style="stroke" strokeWidth={ink} strokeJoin="round" />
+    </>
   )
 }
 
-function Beam({ clock, x, y, phase }: Clock & { x: number; y: number; phase: number }) {
-  const transform = useDerivedValue(() => [{ rotate: Math.sin(clock.get() / 2100 + phase) * 0.5 }])
-  const path = useMemo(
-    () =>
-      Skia.PathBuilder.Make()
-        .moveTo(x - 8, y)
-        .lineTo(x - 90, y - 620)
-        .lineTo(x + 90, y - 620)
-        .lineTo(x + 8, y)
-        .close()
-        .build(),
-    [x, y],
-  )
+export function Sun({ clock }: Clock) {
+  const opacity = useDerivedValue(() => 0.45 + 0.2 * Math.sin(clock.get() / 1400))
   return (
-    <Group transform={transform} origin={vec(x, y)}>
-      <Path path={path}>
-        <LinearGradient start={vec(x, y)} end={vec(x, y - 620)} colors={['#ffd98a55', '#ffd98a00']} />
-      </Path>
-    </Group>
-  )
-}
-
-export function Flicker({ clock }: Clock) {
-  return (
-    <Group blendMode="screen">
-      {map.flicker.map((spot, i) => (
-        <FlickerSpot key={i} clock={clock} {...spot} phase={i * 1733} />
-      ))}
-      {map.buildings
-        .filter((b) => !b.locked)
-        .map((b, i) => (
-          <SignGlow key={b.id} clock={clock} building={b} phase={i * 911} />
-        ))}
-    </Group>
-  )
-}
-
-function FlickerSpot({ clock, x, y, r, color, phase }: Clock & { x: number; y: number; r: number; color: string; phase: number }) {
-  const opacity = useDerivedValue(() => {
-    const t = clock.get() + phase
-    // Mostly steady, with a short stutter every few seconds.
-    const stutter = t % 4300 < 260 ? (Math.floor(t / 45) % 2) * 0.7 : 0
-    return Math.max(0, 0.45 + 0.35 * Math.sin(t / 420) - stutter)
-  })
-  return (
-    <Circle cx={x} cy={y} r={r} opacity={opacity}>
-      <RadialGradient c={vec(x, y)} r={r} colors={[`${color}cc`, `${color}00`]} />
+    <Circle cx={820} cy={330} r={330} opacity={opacity}>
+      <RadialGradient c={vec(820, 330)} r={330} colors={['#fff0b488', '#fff0b400']} />
     </Circle>
   )
 }
 
-function SignGlow({ clock, building, phase }: Clock & { building: Building; phase: number }) {
-  const { x, y, w, h } = building.sign
-  const opacity = useDerivedValue(() => 0.18 + 0.2 * Math.max(0, Math.sin((clock.get() + phase) / 650)))
-  return (
-    <Oval x={x - w * 0.75} y={y - h * 1.2} width={w * 1.5} height={h * 2.4} opacity={opacity}>
-      <RadialGradient c={vec(x, y)} r={w * 0.75} colors={[`${building.color}aa`, `${building.color}00`]} />
-    </Oval>
-  )
-}
-
-/** Bright packets running along the walkways. */
-export function RoadPulses({ clock }: Clock) {
-  return (
-    <Group blendMode="screen">
-      {map.edges.map(([from, to], i) => (
-        <Pulse key={i} clock={clock} a={nodes[from!]!} b={nodes[to!]!} phase={i * 0.37} />
-      ))}
-    </Group>
-  )
-}
-
-function Pulse({ clock, a, b, phase }: Clock & { a: { x: number; y: number }; b: { x: number; y: number }; phase: number }) {
-  const t = useDerivedValue(() => (clock.get() / 1900 + phase) % 1)
-  const cx = useDerivedValue(() => a.x + (b.x - a.x) * t.get())
-  const cy = useDerivedValue(() => a.y + (b.y - a.y) * t.get())
-  const opacity = useDerivedValue(() => Math.sin(t.get() * Math.PI) * 0.85)
-  return (
-    <Group opacity={opacity}>
-      <Circle cx={cx} cy={cy} r={16} color="#35e8ff44" />
-      <Circle cx={cx} cy={cy} r={5} color="#d6fbff" />
-    </Group>
-  )
-}
-
-const CARS = [
-  { y: 470, speed: 0.13, direction: 1, color: '#ff4fd0', offset: 0 },
-  { y: 590, speed: 0.09, direction: -1, color: '#35e8ff', offset: 1500 },
-  { y: 245, speed: 0.07, direction: 1, color: '#ffd27a', offset: 3100 },
+const FLOCK = [
+  { dx: 0, dy: 0, s: 1 },
+  { dx: -58, dy: 26, s: 0.8 },
+  { dx: -46, dy: -30, s: 0.7 },
+  { dx: -118, dy: 6, s: 0.6 },
 ]
 
-export function Traffic({ clock }: Clock) {
-  return (
-    <Group blendMode="screen">
-      {CARS.map((car, i) => (
-        <Car key={i} clock={clock} {...car} />
-      ))}
-    </Group>
-  )
+export function Birds({ clock }: Clock) {
+  const path = useDerivedValue(() => {
+    const t = clock.get()
+    const lead = ((t * 0.07) % 1600) - 200
+    const builder = Skia.PathBuilder.Make()
+    FLOCK.forEach((bird, i) => {
+      const x = lead + bird.dx
+      const y = 470 + bird.dy + Math.sin(t / 900 + i) * 14
+      const flap = Math.sin(t / 140 + i * 1.7) * 13 * bird.s
+      builder.moveTo(x - 24 * bird.s, y - flap).lineTo(x, y).lineTo(x + 24 * bird.s, y - flap)
+    })
+    return builder.build()
+  })
+  return <Path path={path} style="stroke" strokeWidth={6} strokeJoin="round" strokeCap="round" color="#3b2a1ecc" />
 }
 
-function Car({ clock, y, speed, direction, color, offset }: Clock & (typeof CARS)[number]) {
-  const { width } = map
+/** A small prop plane towing a banner across the evening sky. */
+export function BannerPlane({ clock, font }: Clock & { font: SkFont | null }) {
+  const label = 'YOUR TASTE PAYS'
+  const width = font ? font.measureText(label).width + 44 : 320
   const transform = useDerivedValue(() => {
-    const travel = ((clock.get() * speed + offset) % 1900) - 300
-    const x = direction > 0 ? travel : width - travel
-    return [{ translateX: x }, { translateY: y + Math.sin(clock.get() / 700 + offset) * 6 }, { scaleX: direction }]
+    const t = clock.get()
+    return [{ translateX: 1250 - ((t * 0.085 + 520) % 2300) }, { translateY: 215 + Math.sin(t / 800) * 8 }]
   })
+  const wave = useDerivedValue(() => [{ skewY: Math.sin(clock.get() / 260) * 0.015 }])
+  const propeller = useDerivedValue(() => [{ scaleY: Math.abs(Math.sin(clock.get() / 45)) + 0.15 }])
+  const shapes = useMemo(
+    () => ({
+      body: polygon([[0, 0], [24, -16], [96, -12], [128, -30], [130, 4], [92, 16], [22, 14]]),
+      wing: polygon([[40, -4], [78, -4], [96, 30], [70, 32]]),
+      blade: polygon([[-6, -30], [2, -30], [2, 30], [-6, 30]]),
+      banner: polygon([[170, -34], [170 + width, -30], [152 + width, 0], [170 + width, 30], [170, 34]]),
+    }),
+    [width],
+  )
   return (
     <Group transform={transform}>
-      <Rect x={-150} y={-2} width={150} height={4}>
-        <LinearGradient start={vec(-150, 0)} end={vec(0, 0)} colors={[`${color}00`, color]} />
-      </Rect>
-      <RoundedRect x={-6} y={-6} width={36} height={12} r={6} color={color} />
-      <Circle cx={27} cy={0} r={3} color="#ffffff" />
+      <Path path={Skia.PathBuilder.Make().moveTo(124, -6).lineTo(170, -34).moveTo(124, -6).lineTo(170, 34).build()} style="stroke" strokeWidth={3} color={INK} />
+      <Group transform={wave}>
+        <Inked path={shapes.banner} color={CREAM} />
+        {font ? <SkiaText x={188} y={13} text={label} font={font} color="#a4482f" /> : null}
+      </Group>
+      <Inked path={shapes.body} color="#c9573c" />
+      <Inked path={shapes.wing} color="#e7b15c" />
+      <Group transform={propeller} origin={vec(-2, 0)}>
+        <Path path={shapes.blade} color={INK} />
+      </Group>
     </Group>
   )
 }
 
-/** Open doors breathe light and point a chevron at themselves; locked ones wear a padlock. */
+const MOTES = Array.from({ length: 34 }, (_, i) => ({
+  x: (i * 397) % 1180,
+  y: 760 + ((i * 911) % 1580),
+  speed: 0.012 + ((i * 53) % 90) / 5000,
+}))
+
+/** Warm dust drifting through the low light. */
+export function Dust({ clock }: Clock) {
+  const path = useDerivedValue(() => {
+    const t = clock.get()
+    const builder = Skia.PathBuilder.Make()
+    for (let i = 0; i < MOTES.length; i++) {
+      const mote = MOTES[i]!
+      const x = ((mote.x + t * mote.speed) % 1180) - 50
+      const y = mote.y + Math.sin(t / 1300 + i) * 26
+      builder.moveTo(x, y).lineTo(x + 1, y)
+    }
+    return builder.build()
+  })
+  return <Path path={path} style="stroke" strokeWidth={7} strokeCap="round" color="#ffe3a055" />
+}
+
+/** Open doors get a spinning marker; closed ones wear a swinging sign. */
 export function Doors({ clock, font }: Clock & { font: SkFont | null }) {
   return (
     <Group>
       {map.buildings.map((building, i) =>
         building.locked ? (
-          <Lock key={building.id} building={building} font={font} />
+          <ClosedSign key={building.id} clock={clock} building={building} font={font} phase={i * 700} />
         ) : (
-          <Beacon key={building.id} clock={clock} building={building} phase={i * 800} />
+          <Marker key={building.id} clock={clock} building={building} phase={i * 800} />
         ),
       )}
     </Group>
   )
 }
 
-function Beacon({ clock, building, phase }: Clock & { building: Building; phase: number }) {
+function Marker({ clock, building, phase }: Clock & { building: Building; phase: number }) {
   const { x, y } = nodes[building.door]!
   const color = building.color
-  const wave = useDerivedValue(() => ((clock.get() + phase) % 1700) / 1700)
-  const ringTransform = useDerivedValue(() => [{ scale: 0.5 + wave.get() * 0.9 }])
+  const wave = useDerivedValue(() => ((clock.get() + phase) % 1500) / 1500)
+  const ringTransform = useDerivedValue(() => [{ scale: 0.55 + wave.get() * 0.85 }])
   const ringOpacity = useDerivedValue(() => 1 - wave.get())
-  const columnOpacity = useDerivedValue(() => 0.45 + 0.3 * Math.sin((clock.get() + phase) / 380))
-  const bounce = useDerivedValue(() => [{ translateY: Math.sin((clock.get() + phase) / 260) * 10 }])
-  const chevron = useMemo(
-    () => Skia.PathBuilder.Make().moveTo(x - 24, y - 196).lineTo(x, y - 172).lineTo(x + 24, y - 196).build(),
+  // Bob, and fake a spin by squeezing the arrow's width.
+  const arrow = useDerivedValue(() => [
+    { translateX: x },
+    { translateY: y - 196 + Math.sin((clock.get() + phase) / 250) * 14 },
+    { scaleX: 0.3 + 0.7 * Math.abs(Math.cos((clock.get() + phase) / 520)) },
+  ])
+  const shapes = useMemo(
+    () => ({
+      full: polygon([[-20, -52], [20, -52], [20, -12], [44, -12], [0, 36], [-44, -12], [-20, -12]]),
+      shade: polygon([[0, -52], [20, -52], [20, -12], [44, -12], [0, 36]]),
+      base: Skia.PathBuilder.Make().addOval(Skia.XYWHRect(x - 62, y - 31, 124, 62)).build(),
+    }),
     [x, y],
   )
   return (
     <Group>
-      <Group blendMode="screen">
-        <Rect x={x - 50} y={y - 190} width={100} height={190} opacity={columnOpacity}>
-          <LinearGradient start={vec(x, y)} end={vec(x, y - 190)} colors={[`${color}99`, `${color}00`]} />
-        </Rect>
-        <Group transform={ringTransform} origin={vec(x, y)} opacity={ringOpacity}>
-          <Oval x={x - 70} y={y - 35} width={140} height={70} color={color} style="stroke" strokeWidth={5} />
-        </Group>
-        <Oval x={x - 44} y={y - 22} width={88} height={44}>
-          <RadialGradient c={vec(x, y)} r={44} colors={[`${color}ee`, `${color}00`]} />
-        </Oval>
+      <Path path={shapes.base} color={`${color}55`} />
+      <Group transform={ringTransform} origin={vec(x, y)} opacity={ringOpacity}>
+        <Path path={shapes.base} style="stroke" strokeWidth={9} color={CREAM} />
       </Group>
-      <Group transform={bounce}>
-        <Path path={chevron} style="stroke" strokeWidth={15} strokeCap="round" strokeJoin="round" color={`${color}66`} />
-        <Path path={chevron} style="stroke" strokeWidth={6} strokeCap="round" strokeJoin="round" color="#ffffff" />
+      <Path path={shapes.base} style="stroke" strokeWidth={5} color={color} />
+      <Group transform={arrow}>
+        <Path path={shapes.full} color="#ffd34f" />
+        <Path path={shapes.shade} color="#e0962a" />
+        <Path path={shapes.full} color={INK} style="stroke" strokeWidth={7} strokeJoin="round" />
       </Group>
     </Group>
   )
 }
 
-function Lock({ building, font }: { building: Building; font: SkFont | null }) {
+function ClosedSign({ clock, building, font, phase }: Clock & { building: Building; font: SkFont | null; phase: number }) {
   const x = building.center.x
   const y = building.center.y + 40
-  const label = 'LOCKED'
-  const width = font ? font.measureText(label).width : 0
+  const label = 'CLOSED'
+  const width = font ? font.measureText(label).width : 100
+  const swing = useDerivedValue(() => [{ rotate: Math.sin((clock.get() + phase) / 900) * 0.07 }])
+  const plate = useMemo(
+    () => polygon([[x - width / 2 - 24, y - 6], [x + width / 2 + 24, y - 6], [x + width / 2 + 24, y + 52], [x - width / 2 - 24, y + 52]]),
+    [width, x, y],
+  )
+  const chains = useMemo(
+    () =>
+      Skia.PathBuilder.Make()
+        .moveTo(x - width / 2, y - 6)
+        .lineTo(x, y - 50)
+        .lineTo(x + width / 2, y - 6)
+        .build(),
+    [width, x, y],
+  )
   return (
-    <Group>
-      <Circle cx={x} cy={y} r={46} color="#080519e6" />
-      <Circle cx={x} cy={y} r={46} color="#8b8fb8" style="stroke" strokeWidth={3} />
-      <Oval x={x - 13} y={y - 28} width={26} height={30} color="#d7d9f5" style="stroke" strokeWidth={6} />
-      <RoundedRect x={x - 21} y={y - 8} width={42} height={31} r={7} color="#d7d9f5" />
-      <Circle cx={x} cy={y + 5} r={5} color="#080519" />
-      {font ? (
-        <>
-          <RoundedRect x={x - width / 2 - 14} y={y + 56} width={width + 28} height={40} r={20} color="#080519e6" />
-          <SkiaText x={x - width / 2} y={y + 84} text={label} font={font} color="#d7d9f5" />
-        </>
-      ) : null}
+    <Group transform={swing} origin={vec(x, y - 50)}>
+      <Path path={chains} style="stroke" strokeWidth={5} color={INK} />
+      <Circle cx={x} cy={y - 50} r={9} color={INK} />
+      <Inked path={plate} color="#a4482f" ink={6} />
+      {font ? <SkiaText x={x - width / 2} y={y + 38} text={label} font={font} color={CREAM} /> : null}
     </Group>
   )
-}
-
-const DROPS = Array.from({ length: 90 }, (_, i) => ({
-  x: ((i * 397) % 1180) - 40,
-  y: (i * 911) % 2340,
-  speed: 1.1 + ((i * 53) % 90) / 100,
-}))
-
-export function Rain({ clock }: Clock) {
-  const path = useDerivedValue(() => {
-    const builder = Skia.PathBuilder.Make()
-    const t = clock.get()
-    for (const drop of DROPS) {
-      const y = (drop.y + t * drop.speed) % 2400
-      const x = drop.x - y * 0.12 + 140
-      builder.moveTo(x, y).lineTo(x - 5, y + 36)
-    }
-    return builder.build()
-  })
-  return <Path path={path} style="stroke" strokeWidth={2} strokeCap="round" color="#a9d8ff38" />
 }
 
 /** Ring that marks where the player is heading. */
@@ -250,9 +205,10 @@ export function Target({ clock, x, y, visible }: Clock & { x: SharedValue<number
     { scale: 0.75 + 0.35 * ((clock.get() % 800) / 800) },
   ])
   const opacity = useDerivedValue(() => visible.get() * (1 - (clock.get() % 800) / 800))
+  const ring = useMemo(() => Skia.PathBuilder.Make().addOval(Skia.XYWHRect(-46, -23, 92, 46)).build(), [])
   return (
     <Group transform={transform} opacity={opacity}>
-      <Oval x={-46} y={-23} width={92} height={46} color="#ffffff" style="stroke" strokeWidth={4} />
+      <Path path={ring} color={CREAM} style="stroke" strokeWidth={7} />
     </Group>
   )
 }

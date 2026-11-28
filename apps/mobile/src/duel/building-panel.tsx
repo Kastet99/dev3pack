@@ -9,7 +9,7 @@ import type { BuildingId, Quest, Side } from '@/src/contracts/api'
 import { useAppState } from '@/src/state/app-state'
 import { Ballot } from '@/src/state/ballots'
 import { Body, Chip, NeonButton, Notice, Shimmer, Title } from '@/src/ui/components'
-import { buildingTheme, colors, fonts, formatUsdc } from '@/src/ui/theme'
+import { buildingTheme, colors, fonts, formatUsdc, stamp } from '@/src/ui/theme'
 import { PitchStage } from '@/src/vc/pitch-stage'
 import { HoldToTalk } from '@/src/voice/hold-to-talk'
 import { useConnect } from '@/src/wallet/use-connect'
@@ -41,7 +41,7 @@ export function BuildingPanel({
     >
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Title style={{ color: theme.accent }}>{theme.name.toUpperCase()}</Title>
+          <Title style={[styles.heading, { color: theme.accent }]}>{theme.name.toUpperCase()}</Title>
           <Body style={styles.tagline}>{theme.tagline}</Body>
         </View>
         {api.mode === 'demo' ? <Chip color={colors.gold} label="DEMO DATA" /> : null}
@@ -243,19 +243,21 @@ function Choosing({
 }
 
 const styles = StyleSheet.create({
-  panel: { ...StyleSheet.absoluteFill, backgroundColor: '#0b0724f5', borderTopWidth: 2, zIndex: 20 },
+  panel: { ...StyleSheet.absoluteFill, backgroundColor: '#29251ef7', borderTopWidth: 6, zIndex: 20 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingBottom: 10 },
   tagline: { color: colors.muted, fontSize: 13 },
-  close: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 42, height: 42, borderRadius: 4, borderWidth: 3, borderColor: colors.ink, backgroundColor: colors.panelRaised, alignItems: 'center', justifyContent: 'center' },
   closeText: { color: colors.text, fontSize: 18 },
   content: { padding: 18, paddingTop: 6, gap: 14, flexGrow: 1 },
   cards: { flexDirection: 'row', gap: 12 },
   center: { textAlign: 'center' },
+  heading: { fontSize: 32, lineHeight: 42, ...stamp(4) },
   input: {
     minHeight: 52,
-    borderWidth: 1,
+    borderWidth: 3,
     borderColor: colors.line,
-    borderRadius: 14,
+    borderRadius: 4,
+    backgroundColor: '#17110b66',
     paddingHorizontal: 14,
     paddingVertical: 10,
     color: colors.text,

@@ -14,7 +14,7 @@ import {
 import Animated, { FadeInRight } from 'react-native-reanimated'
 import type { Card, Quest, Side } from '@/src/contracts/api'
 import { NeonButton } from '@/src/ui/components'
-import { colors, fonts } from '@/src/ui/theme'
+import { colors, fonts, slab } from '@/src/ui/theme'
 
 const SIDES: Side[] = ['a', 'b']
 const GAP = 12
@@ -116,7 +116,7 @@ function Pitch({
         </View>
       ))}
       <Text style={styles.description}>{card.description}</Text>
-      <NeonButton accent={colors.gold} kind={backed ? 'solid' : 'ghost'} disabled={disabled} label={backed ? '★ Backed' : 'Back this pitch'} onPress={onBack} />
+      <NeonButton accent={backed ? colors.gold : colors.teal} disabled={disabled} label={backed ? '★ Backed' : 'Back this pitch'} onPress={onBack} />
       <Pressable accessibilityRole="button" onPress={onOther} hitSlop={8}>
         <Text style={styles.swipe}>{number === 1 ? 'See the other pitch →' : '← See the other pitch'}</Text>
       </Pressable>
@@ -126,18 +126,18 @@ function Pitch({
 
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: 8 },
-  tab: { flex: 1, borderWidth: 1, borderColor: colors.gold, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 8 },
-  tabActive: { backgroundColor: colors.gold },
-  tabText: { color: colors.gold, fontFamily: fonts.bold, fontSize: 13, textAlign: 'center' },
-  card: { borderWidth: 2, borderColor: '#6d5320', borderRadius: 22, padding: 18, gap: 10, backgroundColor: '#1c1330' },
-  backed: { borderColor: colors.gold, boxShadow: `0px 0px 26px ${colors.gold}88` },
-  kicker: { color: colors.gold, fontFamily: fonts.heading, fontSize: 11, letterSpacing: 3 },
-  name: { color: colors.text, fontFamily: fonts.display, fontSize: 26 },
-  oneLiner: { color: colors.text, fontFamily: fonts.body, fontSize: 17, lineHeight: 23 },
-  rule: { height: 1, backgroundColor: '#6d5320' },
-  claimRow: { flexDirection: 'row', gap: 12, alignItems: 'baseline' },
-  claimIndex: { color: colors.gold, fontFamily: fonts.display, fontSize: 13 },
-  claim: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
-  description: { color: colors.muted, fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  swipe: { color: colors.muted, fontFamily: fonts.bold, fontSize: 12, textAlign: 'center' },
+  tab: { flex: 1, borderWidth: 3, borderColor: colors.gold, borderRadius: 4, paddingVertical: 6, paddingHorizontal: 8 },
+  tabActive: { backgroundColor: colors.gold, borderColor: colors.ink },
+  tabText: { color: colors.gold, fontFamily: fonts.heading, fontSize: 14, textAlign: 'center' },
+  card: { borderWidth: 4, borderColor: colors.ink, borderRadius: 4, padding: 18, gap: 10, backgroundColor: colors.paper },
+  backed: { borderColor: colors.gold, ...slab(6) },
+  kicker: { color: '#a4482f', fontFamily: fonts.heading, fontSize: 12, letterSpacing: 3 },
+  name: { color: colors.ink, fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },
+  oneLiner: { color: colors.ink, fontFamily: fonts.bold, fontSize: 18, lineHeight: 25 },
+  rule: { height: 3, backgroundColor: colors.ink },
+  claimRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  claimIndex: { color: '#a4482f', fontFamily: fonts.display, fontSize: 17 },
+  claim: { flex: 1, color: colors.ink, fontFamily: fonts.bold, fontSize: 16 },
+  description: { color: '#5a4a31', fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  swipe: { color: '#5a4a31', fontFamily: fonts.heading, fontSize: 13, textAlign: 'center' },
 })

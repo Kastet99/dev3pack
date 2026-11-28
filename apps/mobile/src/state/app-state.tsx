@@ -14,9 +14,11 @@ export interface Preferences {
   apiUrl: string
   /** The player agreed to have recordings transcribed. */
   voiceConsent: boolean
+  /** Built-in URL of the app that saved these, to spot a newly installed build. */
+  builtFor: string
 }
 
-const DEFAULTS: Preferences = { muted: false, demo: false, apiUrl: '', voiceConsent: false }
+const DEFAULTS: Preferences = { muted: false, demo: false, apiUrl: '', voiceConsent: false, builtFor: API_URL }
 const KEY = 'fa:preferences'
 
 interface AppState {
@@ -40,7 +42,14 @@ export function AppStateProvider({ children, fallback }: PropsWithChildren<{ fal
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
-      .then((raw) => setPreferences({ ...DEFAULTS, ...(raw ? (JSON.parse(raw) as Partial<Preferences>) : {}) }))
+      .then((raw) => {
+        const saved = raw ? (JSON.parse(raw) as Partial<Preferences>) : {}
+        // A build with a different server drops overrides left by the previous one.
+        const stale = saved.builtFor !== API_URL ? { apiUrl: '', demo: false, builtFor: API_URL } : {}
+        const next = { ...DEFAULTS, ...saved, ...stale }
+        if (raw) AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(console.warn)
+        setPreferences(next)
+      })
       .catch(() => setPreferences(DEFAULTS))
   }, [])
 

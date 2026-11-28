@@ -14,9 +14,10 @@ import {
 import { scheduleOnRN } from 'react-native-worklets'
 import { useSound } from '@/src/audio/sound'
 import type { BuildingId } from '@/src/contracts/api'
-import { Doors, Flicker, Rain, RoadPulses, Searchlights, Target, Traffic } from './ambience'
+import { BannerPlane, Birds, Doors, Dust, Sun, Target } from './ambience'
 import { Avatar } from './avatar'
 import map from './map.json'
+import { Minimap } from './minimap'
 import { coverTransform, findPath, Point } from './path'
 
 const nodes = map.nodes as Record<string, Point>
@@ -40,14 +41,17 @@ interface Props {
   paused: boolean
   /** Building the camera should lean into. Null shows the whole city. */
   focus: BuildingId | null
+  /** Distance of the round map from the bottom edge, or null to hide it. */
+  minimapBottom: number | null
   onArrive(building: BuildingId): void
   onReady(): void
 }
 
-export function CityView({ ref, paused, focus, onArrive, onReady }: Props) {
+export function CityView({ ref, paused, focus, minimapBottom, onArrive, onReady }: Props) {
   const sound = useSound()
   const painting = useImage(require('@/assets/city/city.jpg'))
-  const lockFont = useFont(require('@expo-google-fonts/orbitron/700Bold/Orbitron_700Bold.ttf'), 24)
+  const signFont = useFont(require('@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'), 36)
+  const bannerFont = useFont(require('@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'), 38)
   const [view, setView] = useState({ width: 0, height: 0 })
   const spawn = nodes[map.spawn]!
 
@@ -243,14 +247,13 @@ export function CityView({ ref, paused, focus, onArrive, onReady }: Props) {
       <Canvas style={StyleSheet.absoluteFill}>
         <Group transform={world}>
           {painting ? <Image image={painting} x={0} y={0} width={map.width} height={map.height} /> : null}
-          <Searchlights clock={clock} />
-          <Traffic clock={clock} />
-          <Flicker clock={clock} />
-          <RoadPulses clock={clock} />
-          <Doors clock={clock} font={lockFont} />
+          <Sun clock={clock} />
+          <BannerPlane clock={clock} font={bannerFont} />
+          <Birds clock={clock} />
+          <Doors clock={clock} font={signFont} />
           <Target clock={clock} x={targetX} y={targetY} visible={targetVisible} />
           <Avatar x={x} y={y} facing={facing} stride={stride} walking={walking} clock={clock} />
-          <Rain clock={clock} />
+          <Dust clock={clock} />
         </Group>
       </Canvas>
       <Pressable
@@ -258,6 +261,11 @@ export function CityView({ ref, paused, focus, onArrive, onReady }: Props) {
         onPress={onPress}
         accessibilityLabel="City map. Use the building buttons below to travel."
       />
+      {painting && minimapBottom !== null ? (
+        <View style={{ position: 'absolute', left: 12, bottom: minimapBottom }} pointerEvents="none">
+          <Minimap image={painting} x={x} y={y} facing={facing} />
+        </View>
+      ) : null}
     </View>
   )
 }

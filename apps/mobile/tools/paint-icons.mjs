@@ -1,4 +1,4 @@
-// App icon, adaptive icon and splash art: the neon arena gate with an A/B mark.
+// App icon, adaptive icon and splash art: evening sun, palms and the FA stamp.
 //   cd apps/mobile/tools && node paint-icons.mjs
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
 import { writeFileSync } from 'node:fs'
@@ -7,50 +7,50 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const out = join(here, '../assets/images')
-GlobalFonts.registerFromPath(join(here, 'node_modules/@expo-google-fonts/orbitron/900Black/Orbitron_900Black.ttf'), 'Orbitron900')
+GlobalFonts.registerFromPath(join(here, 'node_modules/@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'), 'Anton')
+const INK = '#17110b'
 
 function mark(g, size, scale, mono = false) {
-  const c = size / 2
-  const s = (size / 1024) * scale
   g.save()
-  g.translate(c, c)
+  g.translate(size / 2, size / 2)
+  const s = (size / 1024) * scale
   g.scale(s, s)
-  const tube = (draw, color, width) => {
-    g.lineCap = 'round'
-    g.lineJoin = 'round'
-    for (const [w, a, blur] of mono ? [[width, 1, 0]] : [[width * 3, 0.25, 40], [width * 1.6, 0.5, 16], [width, 1, 0]]) {
-      g.filter = blur ? `blur(${blur * s}px)` : 'none'
-      g.strokeStyle = mono ? '#ffffff' : color
-      g.globalAlpha = a
-      g.lineWidth = w
-      g.beginPath()
-      draw()
-      g.stroke()
-    }
-    g.filter = 'none'
-    g.globalAlpha = 1
+  const shape = (points, color) => {
+    g.beginPath()
+    points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)))
+    g.closePath()
+    g.fillStyle = mono ? '#ffffff' : color
+    g.fill()
   }
-  // Arena gate.
-  tube(() => {
-    g.moveTo(-300, 290)
-    g.lineTo(-300, -40)
-    g.arc(0, -40, 300, Math.PI, 0)
-    g.lineTo(300, 290)
-  }, '#ffb938', 40)
-  tube(() => g.ellipse(0, 300, 360, 70, 0, 0, Math.PI * 2), '#35e8ff', 22)
-  g.font = '230px Orbitron900'
+  if (!mono) {
+    g.beginPath()
+    g.arc(0, -70, 270, 0, Math.PI * 2)
+    g.fillStyle = '#f6d690'
+    g.fill()
+  }
+  // Two palms framing the sun.
+  for (const side of [-1, 1]) {
+    const x = side * 270
+    shape([[x - 16, 250], [x + 16, 250], [x - side * 36 + 9, -190], [x - side * 36 - 9, -190]], '#5c3a22')
+    const top = [x - side * 36, -190]
+    for (const [dx, dy] of [[-150, 20], [140, 10], [-110, -80], [100, -90], [-10, -130]]) {
+      shape([top, [top[0] + dx * 0.5, top[1] + dy * 0.5 - 50], [top[0] + dx, top[1] + dy], [top[0] + dx * 0.45, top[1] + dy * 0.45 + 6]], '#3f6a38')
+    }
+  }
+  g.font = '330px Anton'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  for (const [text, x, color] of [['A', -130, '#ff3fd0'], ['B', 135, '#35e8ff']]) {
-    if (!mono) {
-      g.filter = `blur(${22 * s}px)`
-      g.fillStyle = color
-      g.fillText(text, x, 40)
-      g.filter = 'none'
-    }
-    g.fillStyle = mono ? '#ffffff' : color
-    g.fillText(text, x, 40)
+  if (!mono) {
+    g.fillStyle = INK
+    g.fillText('FA', 20, 120)
+    g.lineJoin = 'round'
+    g.strokeStyle = INK
+    g.lineWidth = 30
+    g.strokeText('FA', 0, 100)
   }
+  g.fillStyle = mono ? '#ffffff' : '#fff4d8'
+  g.fillText('FA', 0, 100)
+  shape([[-300, 285], [300, 285], [300, 330], [-300, 330]], '#e7b15c')
   g.restore()
 }
 
@@ -58,9 +58,10 @@ async function save(name, size, scale, { background = false, mono = false } = {}
   const canvas = createCanvas(size, size)
   const g = canvas.getContext('2d')
   if (background) {
-    const gradient = g.createRadialGradient(size / 2, size * 0.55, 0, size / 2, size / 2, size * 0.75)
-    gradient.addColorStop(0, '#3b1273')
-    gradient.addColorStop(1, '#07051a')
+    const gradient = g.createLinearGradient(0, 0, 0, size)
+    gradient.addColorStop(0, '#8a6350')
+    gradient.addColorStop(0.55, '#d9975c')
+    gradient.addColorStop(1, '#6d5130')
     g.fillStyle = gradient
     g.fillRect(0, 0, size, size)
   }
@@ -68,9 +69,9 @@ async function save(name, size, scale, { background = false, mono = false } = {}
   writeFileSync(join(out, name), await canvas.encode('png'))
 }
 
-await save('icon.png', 1024, 1.02, { background: true })
-await save('android-icon-foreground.png', 1024, 0.7)
-await save('android-icon-monochrome.png', 1024, 0.7, { mono: true })
-await save('splash-icon.png', 1024, 1.05)
+await save('icon.png', 1024, 1.05, { background: true })
+await save('android-icon-foreground.png', 1024, 0.72)
+await save('android-icon-monochrome.png', 1024, 0.72, { mono: true })
+await save('splash-icon.png', 1024, 1.0)
 await save('favicon.png', 96, 1.1, { background: true })
 console.log('icons written')

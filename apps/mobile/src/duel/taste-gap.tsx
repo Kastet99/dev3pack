@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, ZoomIn } from 'react-native-reanimated'
 import { useSound } from '@/src/audio/sound'
 import type { QuestResult, Side } from '@/src/contracts/api'
-import { colors, fonts } from '@/src/ui/theme'
+import { colors, fonts, slab, stamp } from '@/src/ui/theme'
 import { sideColor } from './fighter-card'
 
 export function TasteGap({ result, choice }: { result: QuestResult; choice: Side }) {
@@ -64,14 +64,14 @@ export function TasteGap({ result, choice }: { result: QuestResult; choice: Side
 }
 
 const styles = StyleSheet.create({
-  box: { gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 16, backgroundColor: colors.panelRaised },
+  box: { gap: 10, borderWidth: 3, borderColor: colors.ink, borderRadius: 4, padding: 16, backgroundColor: colors.panelRaised, ...slab(5) },
   heading: { color: colors.muted, fontFamily: fonts.heading, fontSize: 12, letterSpacing: 2, textAlign: 'center' },
-  track: { height: 18, borderRadius: 9, overflow: 'hidden', flexDirection: 'row', backgroundColor: colors.line },
+  track: { height: 22, borderWidth: 3, borderColor: colors.ink, overflow: 'hidden', flexDirection: 'row', backgroundColor: colors.line },
   fill: { height: '100%' },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   share: { fontFamily: fonts.bold, fontSize: 15 },
   gapBox: { gap: 8, alignItems: 'stretch', marginTop: 6 },
-  gapNumber: { color: colors.gold, fontFamily: fonts.display, fontSize: 52, textAlign: 'center', textShadowColor: colors.gold, textShadowRadius: 20 },
-  meter: { height: 12, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.line },
+  gapNumber: { color: colors.gold, fontFamily: fonts.display, fontSize: 68, textAlign: 'center', ...stamp(5) },
+  meter: { height: 18, borderWidth: 3, borderColor: colors.ink, overflow: 'hidden', backgroundColor: colors.line },
   note: { color: colors.text, fontFamily: fonts.body, fontSize: 13, textAlign: 'center' },
 })

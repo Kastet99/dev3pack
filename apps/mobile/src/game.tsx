@@ -1,6 +1,7 @@
 // The one screen: the city, with buildings, alerts and panels layered on top.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Api, ChainMode } from './api/types'
 import { useSound } from './audio/sound'
 import { BountyAlert } from './bounty/bounty-alert'
@@ -9,7 +10,7 @@ import { CityHandle, CityView } from './city/city-view'
 import { BuildingId, OPEN_BUILDINGS } from './contracts/api'
 import { BuildingPanel } from './duel/building-panel'
 import { useAppState } from './state/app-state'
-import { Hud } from './ui/hud'
+import { DOCK_HEIGHT, Hud } from './ui/hud'
 import { SettingsSheet } from './ui/settings-sheet'
 import { buildingTheme, colors } from './ui/theme'
 import { useWallet } from './wallet/use-wallet'
@@ -26,6 +27,7 @@ type Banner = { title: string; detail: string; color: string }
 
 export function Game() {
   const sound = useSound()
+  const insets = useSafeAreaInsets()
   const { api } = useAppState()
   const { address } = useWallet()
   const city = useRef<CityHandle>(null)
@@ -86,7 +88,7 @@ export function Game() {
       if (!OPEN_BUILDINGS.includes(building)) {
         sound.play('locked')
         sound.announce('locked')
-        flash({ title: `🔒 ${buildingTheme[building].name.toUpperCase()}`, detail: buildingTheme[building].tagline, color: colors.muted })
+        flash({ title: `${buildingTheme[building].name.toUpperCase()}: CLOSED`, detail: buildingTheme[building].tagline, color: colors.gold })
         return
       }
       sound.play('door')
@@ -113,7 +115,7 @@ export function Game() {
         flash(
           {
             title: buildingTheme[building].name.toUpperCase(),
-            detail: open ? 'OPEN' : '🔒 LOCKED',
+            detail: open ? 'OPEN' : 'CLOSED',
             color: open ? buildingTheme[building].accent : colors.muted,
           },
           2400,
@@ -148,7 +150,14 @@ export function Game() {
 
   return (
     <View style={styles.screen}>
-      <CityView ref={city} paused={!!inside || settings} focus={focus} onArrive={onArrive} onReady={onReady} />
+      <CityView
+        ref={city}
+        paused={!!inside || settings}
+        focus={focus}
+        minimapBottom={intro ? null : insets.bottom + DOCK_HEIGHT + 20}
+        onArrive={onArrive}
+        onReady={onReady}
+      />
       {inside || settings ? null : (
         <Hud
           wallet={address}
