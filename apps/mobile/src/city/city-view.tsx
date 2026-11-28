@@ -208,7 +208,7 @@ export function CityView({ ref, paused, focus, onArrive, onReady }: Props) {
       { translateX: -fx },
       { translateY: -fy },
     ]
-  }, [view])
+  })
 
   function onPress(event: GestureResponderEvent) {
     if (!ready) return

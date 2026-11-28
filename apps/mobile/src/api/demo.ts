@@ -2,7 +2,8 @@
 // Everything it produces is labelled DEMO in the interface; nothing touches a chain.
 import type { Bounty, BuildingId, Card, Quest, Side } from '@/src/contracts/api'
 import { FIXTURE_QUEST } from '@/src/contracts/fixtures'
-import { Api, ApiRequestError } from './types'
+import { ApiRequestError } from './types'
+import type { Api } from './types'
 
 const card = (id: string, name: string, oneLiner: string, claims: string[], description: string): Card => ({
   id,

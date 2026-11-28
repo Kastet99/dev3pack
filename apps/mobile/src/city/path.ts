@@ -96,6 +96,7 @@ function dedupe(points: Point[]): Point[] {
 
 /** How a painting of `width` x `height` covers a view: scale, then offset. */
 export function coverTransform(view: { width: number; height: number }, width: number, height: number) {
+  'worklet' // The camera calls this on the UI thread.
   const scale = Math.max(view.width / width, view.height / height)
   return { scale, x: (view.width - width * scale) / 2, y: (view.height - height * scale) / 2 }
 }

@@ -7,7 +7,8 @@ import type {
   TranscribeResult,
   VoteResult,
 } from '@/src/contracts/api'
-import { Api, ApiRequestError, ChainMode } from './types'
+import { ApiRequestError } from './types'
+import type { Api, ChainMode } from './types'
 
 type Fetch = typeof fetch
 

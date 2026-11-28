@@ -10,10 +10,11 @@ import {
   Rect,
   RoundedRect,
   SkFont,
+  Skia,
   Text as SkiaText,
-  usePathValue,
   vec,
 } from '@shopify/react-native-skia'
+import { useMemo } from 'react'
 import { SharedValue, useDerivedValue } from 'react-native-reanimated'
 import map from './map.json'
 
@@ -34,10 +35,17 @@ export function Searchlights({ clock }: Clock) {
 
 function Beam({ clock, x, y, phase }: Clock & { x: number; y: number; phase: number }) {
   const transform = useDerivedValue(() => [{ rotate: Math.sin(clock.get() / 2100 + phase) * 0.5 }])
-  const path = usePathValue((builder) => {
-    'worklet'
-    builder.moveTo(x - 8, y).lineTo(x - 90, y - 620).lineTo(x + 90, y - 620).lineTo(x + 8, y).close()
-  })
+  const path = useMemo(
+    () =>
+      Skia.PathBuilder.Make()
+        .moveTo(x - 8, y)
+        .lineTo(x - 90, y - 620)
+        .lineTo(x + 90, y - 620)
+        .lineTo(x + 8, y)
+        .close()
+        .build(),
+    [x, y],
+  )
   return (
     <Group transform={transform} origin={vec(x, y)}>
       <Path path={path}>
@@ -127,9 +135,10 @@ export function Traffic({ clock }: Clock) {
 }
 
 function Car({ clock, y, speed, direction, color, offset }: Clock & (typeof CARS)[number]) {
+  const { width } = map
   const transform = useDerivedValue(() => {
     const travel = ((clock.get() * speed + offset) % 1900) - 300
-    const x = direction > 0 ? travel : map.width - travel
+    const x = direction > 0 ? travel : width - travel
     return [{ translateX: x }, { translateY: y + Math.sin(clock.get() / 700 + offset) * 6 }, { scaleX: direction }]
   })
   return (
@@ -166,10 +175,10 @@ function Beacon({ clock, building, phase }: Clock & { building: Building; phase:
   const ringOpacity = useDerivedValue(() => 1 - wave.get())
   const columnOpacity = useDerivedValue(() => 0.45 + 0.3 * Math.sin((clock.get() + phase) / 380))
   const bounce = useDerivedValue(() => [{ translateY: Math.sin((clock.get() + phase) / 260) * 10 }])
-  const chevron = usePathValue((path) => {
-    'worklet'
-    path.moveTo(x - 24, y - 196).lineTo(x, y - 172).lineTo(x + 24, y - 196)
-  })
+  const chevron = useMemo(
+    () => Skia.PathBuilder.Make().moveTo(x - 24, y - 196).lineTo(x, y - 172).lineTo(x + 24, y - 196).build(),
+    [x, y],
+  )
   return (
     <Group>
       <Group blendMode="screen">
@@ -220,14 +229,15 @@ const DROPS = Array.from({ length: 90 }, (_, i) => ({
 }))
 
 export function Rain({ clock }: Clock) {
-  const path = usePathValue((builder) => {
-    'worklet'
+  const path = useDerivedValue(() => {
+    const builder = Skia.PathBuilder.Make()
     const t = clock.get()
     for (const drop of DROPS) {
       const y = (drop.y + t * drop.speed) % 2400
       const x = drop.x - y * 0.12 + 140
       builder.moveTo(x, y).lineTo(x - 5, y + 36)
     }
+    return builder.build()
   })
   return <Path path={path} style="stroke" strokeWidth={2} strokeCap="round" color="#a9d8ff38" />
 }

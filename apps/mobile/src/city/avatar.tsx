@@ -1,6 +1,6 @@
 // The player: a hooded runner drawn in Skia, animated entirely on the UI thread.
 // Local coordinates have the feet at (0, 0) and the head near y = -112.
-import { Circle, Group, LinearGradient, Oval, Path, RadialGradient, RoundedRect, usePathValue, vec } from '@shopify/react-native-skia'
+import { Circle, Group, LinearGradient, Oval, Path, RadialGradient, RoundedRect, Skia, vec } from '@shopify/react-native-skia'
 import { SharedValue, useDerivedValue } from 'react-native-reanimated'
 
 export interface AvatarMotion {
@@ -27,27 +27,41 @@ export function Avatar({ x, y, facing, stride, walking, clock }: AvatarMotion) {
     return [{ translateY: bob + breathe }, { scaleX: facing.get() }]
   })
 
-  const farLeg = usePathValue((path) => {
-    'worklet'
+  // Each limb reads the shared values directly: Reanimated only tracks what a
+  // worklet captures itself, not what a callback passed into it captures.
+  const farLeg = useDerivedValue(() => {
     const swing = Math.sin(stride.get() + Math.PI) * walking.get()
     const lift = Math.max(0, Math.cos(stride.get() + Math.PI)) * walking.get() * 12
-    path.moveTo(-5, -44).lineTo(-8 + swing * 12, -23 - lift / 2).lineTo(-9 + swing * 22, -3 - lift)
+    return Skia.PathBuilder.Make()
+      .moveTo(-5, -44)
+      .lineTo(-8 + swing * 12, -23 - lift / 2)
+      .lineTo(-9 + swing * 22, -3 - lift)
+      .build()
   })
-  const nearLeg = usePathValue((path) => {
-    'worklet'
+  const nearLeg = useDerivedValue(() => {
     const swing = Math.sin(stride.get()) * walking.get()
     const lift = Math.max(0, Math.cos(stride.get())) * walking.get() * 12
-    path.moveTo(7, -44).lineTo(9 + swing * 12, -23 - lift / 2).lineTo(10 + swing * 22, -3 - lift)
+    return Skia.PathBuilder.Make()
+      .moveTo(7, -44)
+      .lineTo(9 + swing * 12, -23 - lift / 2)
+      .lineTo(10 + swing * 22, -3 - lift)
+      .build()
   })
-  const farArm = usePathValue((path) => {
-    'worklet'
+  const farArm = useDerivedValue(() => {
     const swing = Math.sin(stride.get()) * walking.get()
-    path.moveTo(-12, -75).lineTo(-22 - swing * 8, -60).lineTo(-21 - swing * 19, -44)
+    return Skia.PathBuilder.Make()
+      .moveTo(-12, -75)
+      .lineTo(-22 - swing * 8, -60)
+      .lineTo(-21 - swing * 19, -44)
+      .build()
   })
-  const nearArm = usePathValue((path) => {
-    'worklet'
+  const nearArm = useDerivedValue(() => {
     const swing = Math.sin(stride.get() + Math.PI) * walking.get()
-    path.moveTo(10, -75).lineTo(19 - swing * 8, -59).lineTo(17 - swing * 20, -43)
+    return Skia.PathBuilder.Make()
+      .moveTo(10, -75)
+      .lineTo(19 - swing * 8, -59)
+      .lineTo(17 - swing * 20, -43)
+      .build()
   })
 
   const ring = useDerivedValue(() => 0.5 + 0.35 * Math.sin(clock.get() / 340))

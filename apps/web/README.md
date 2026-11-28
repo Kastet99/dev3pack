@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Founder Arena web and API
 
-## Getting Started
+Next.js 16 app: player API, Byte game, spectator page, operator console. Solana devnet only.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+pnpm install
+CHAIN_MOCK=1 OPERATOR_API_TOKEN=<16+ chars> pnpm dev -H 0.0.0.0
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without Supabase keys it uses a local store in `.data/` seeded with fixtures (development only).
+In production it refuses to start serving data without Supabase. Environment: `.env.example`.
+Database: `../../supabase/README.md`. Byte document: `../../byte/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Path | What |
+|---|---|
+| `/operator` | Ingest a URL, pair duels, create and fund campaigns (needs `OPERATOR_API_TOKEN`) |
+| `/results/:campaign` | Votes, reasons, Taste Gap, JSON export (same token) |
+| `/watch/:runId` | Byte spectator page, embeddable only by app.bytearena.fun |
+| `/api/*` | Contract in `src/contracts/api.ts` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Operator-only routes beyond the contract: `GET /api/projects`, `GET|POST /api/quests`,
+`GET /api/campaigns`, `GET /api/campaigns/:address[/export]`. `POST /api/ingest` also needs the token.
 
-## Learn More
+Checks:
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+pnpm exec tsc --noEmit && pnpm exec eslint src scripts
+JITI_ALIAS="{\"@\":\"$PWD/src\"}" pnpm exec jiti scripts/byte-rules.test.ts
+node scripts/byte-player.mjs http://localhost:3000 --simulate-humans   # local store only
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Known limits: votes are not signed by the wallet, so someone can vote under another address
+(only that wallet can claim its reward); one person with many wallets is not stopped; rate
+limits are per server instance.

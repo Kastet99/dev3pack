@@ -11,6 +11,32 @@ const STUCK_MS = 60_000;
 
 const busy = (c: ClaimRow) => c.status === "submitting" && Date.now() - Date.parse(c.updated_at) < STUCK_MS;
 
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** Maps chain build errors to answers the player can act on. */
+export function buildError(error: unknown): HttpError {
+  const text = message(error);
+  if (/already claimed/i.test(text)) return new HttpError(409, "reward already claimed for this quest");
+  if (/campaign has ended|claim limit reached|vault is empty/i.test(text)) {
+    return new HttpError(409, "no open reward budget for this duel");
+  }
+  return new HttpError(502, "could not build the claim transaction");
+}
+
+/** The chain refused this transaction for good: it has not paid and never will. */
+const REJECTED =
+  /invalid transaction size|cannot be decoded|was altered|signature count mismatch|missing or invalid signature|expired; build a new one|^transaction \S+ failed:|already claimed or already created|simulation failed|\([A-Z]\w+\)$/;
+
+/**
+ * 400 means "build and sign again". Anything else (timeout, RPC trouble) may already
+ * have paid, so the player must resend the same signed transaction, which cannot pay twice.
+ */
+export function submitError(error: unknown): HttpError {
+  return REJECTED.test(message(error))
+    ? new HttpError(400, "transaction rejected: sign the transaction exactly as built, then try again")
+    : new HttpError(503, "not confirmed yet: submit the same signed transaction again");
+}
+
 async function voteById(voteId: string) {
   const [vote] = await db().find("votes", { eq: { id: voteId } });
   if (!vote) throw new HttpError(404, "vote not found");
@@ -37,7 +63,8 @@ export async function buildClaim(voteId: string): Promise<ClaimBuildResult> {
     built = await chain().buildClaimTx({ campaignAddress: campaign, player: vote.wallet, questId: vote.quest_id });
   } catch (error) {
     console.error("[claims] build failed", error);
-    throw new HttpError(502, "could not build the claim transaction");
+    // The stored hash stays, so an earlier signed transaction can still be resubmitted.
+    throw buildError(error);
   }
 
   const now = new Date().toISOString();
@@ -86,7 +113,7 @@ export async function submitClaim(voteId: string, signedTxBase64: string): Promi
   } catch (error) {
     console.error("[claims] submit failed", error);
     await db().update("claims", { id: claim.id }, { status: "built", updated_at: new Date().toISOString() });
-    throw new HttpError(400, "transaction rejected: sign the transaction exactly as built, then try again");
+    throw submitError(error);
   }
   await db().update(
     "claims",

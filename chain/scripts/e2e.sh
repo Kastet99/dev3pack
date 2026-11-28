@@ -8,7 +8,8 @@ ledger=$(mktemp -d)
 solana-test-validator --ledger "$ledger" --reset --quiet --bind-address 127.0.0.1 \
   --limit-ledger-size 10000 --bpf-program "$id" "$root/chain/target/deploy/arena.so" >"$ledger.log" 2>&1 &
 validator=$!
-trap 'kill $validator 2>/dev/null; wait $validator 2>/dev/null; rm -rf "$ledger" "$ledger.log"' EXIT
+# `|| true`: the stopped validator's status must not replace the test result.
+trap 'kill $validator 2>/dev/null || true; wait $validator 2>/dev/null || true; rm -rf "$ledger" "$ledger.log"' EXIT
 trap 'exit 130' INT TERM
 tries=0
 until solana cluster-version --url http://127.0.0.1:8899 >/dev/null 2>&1; do

@@ -66,7 +66,7 @@ async function main() {
     console.log(`mint    ${config.mint.toBase58()}`);
     for (const [name, key] of [["operator", operator.publicKey], ["agent", config.agent().publicKey]] as const) {
       const sol = (await connection.getBalance(key)) / LAMPORTS_PER_SOL;
-      console.log(`${name.padEnd(8)}${key.toBase58()}  ${sol} SOL, ${await tokens(key)} token base units`);
+      console.log(`${name.padEnd(9)}${key.toBase58()}  ${sol} SOL, ${await tokens(key)} token base units`);
     }
   } else if (command === "smoke") {
     // Uses the configured token if the operator holds some, otherwise a throwaway test mint.

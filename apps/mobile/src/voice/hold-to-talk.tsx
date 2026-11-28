@@ -69,6 +69,8 @@ export function HoldToTalk({ onTranscript, disabled }: { onTranscript: (text: st
       await setAudioModeAsync({ allowsRecording: true })
       await recorder.prepareToRecordAsync()
       if (!holding.current || !mounted.current) {
+        // Release the prepared recorder, or the next hold cannot start.
+        await recorder.stop().catch(() => {})
         sound.hush(false)
         setHint('Hold the button while you talk.')
         return

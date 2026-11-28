@@ -6,7 +6,8 @@
 //   resubmit  the signed transaction is fine, the network was not: send it again
 //   rebuild   start over with a fresh transaction (expired blockhash, rejection)
 //   none      nothing to retry (already claimed, no budget)
-import { ApiRequestError, Api, ChainMode } from '@/src/api/types'
+import { ApiRequestError } from '@/src/api/types'
+import type { Api, ChainMode } from '@/src/api/types'
 import { describeWalletError } from '@/src/wallet/errors'
 
 export type ClaimStage = 'building' | 'signing' | 'submitting'
