@@ -18,19 +18,17 @@ const STAGES: Record<ClaimStage, { title: string; detail: string }> = {
   submitting: { title: 'Sending to devnet', detail: 'Waiting for confirmation.' },
 }
 
-export function ClaimOverlay({ ballot, onClose }: { ballot: Ballot; onClose: (paid: boolean) => void }) {
+export function ClaimOverlay({ ballot, owner, onClose }: { ballot: Ballot; owner: string; onClose: (paid: boolean) => void }) {
   const { api } = useAppState()
-  const { address, signClaim, signTestMessage } = useWallet()
+  const { signClaim, signTestMessage } = useWallet()
   const sound = useSound()
   const [stage, setStage] = useState<ClaimStage>('building')
   const [outcome, setOutcome] = useState<ClaimOutcome | null>(null)
   const signedTx = useRef(ballot.signedTx)
   const running = useRef(false)
-  const wallet = useRef(address)
 
   const claim = useCallback(async () => {
-    const owner = wallet.current
-    if (running.current || !owner) return
+    if (running.current) return
     running.current = true
     setOutcome(null)
     let result: ClaimOutcome
@@ -64,13 +62,13 @@ export function ClaimOverlay({ ballot, onClose }: { ballot: Ballot; onClose: (pa
       // Only money that really moved goes on the counter.
       if (!result.practice) await addEarnings(owner, ballot.reward)
       sound.play('coins')
-      sound.announce('paid')
+      if (!result.practice) sound.announce('paid')
     } else {
       sound.play('error')
     }
     running.current = false
     setOutcome(result)
-  }, [api, ballot, signClaim, signTestMessage, sound])
+  }, [api, ballot, owner, signClaim, signTestMessage, sound])
 
   // Start once. The wallet hooks get new identities after each authorization,
   // which must not start a second claim.
@@ -100,8 +98,8 @@ export function ClaimOverlay({ ballot, onClose }: { ballot: Ballot; onClose: (pa
         {!outcome ? (
           <>
             <ActivityIndicator size="large" color={colors.gold} />
-            <Title style={styles.center}>{STAGES[stage].title}</Title>
-            <Body style={styles.center}>{STAGES[stage].detail}</Body>
+            <Title style={styles.center}>{api.mode === 'demo' ? 'Recording practice result' : STAGES[stage].title}</Title>
+            {api.mode !== 'demo' ? <Body style={styles.center}>{STAGES[stage].detail}</Body> : null}
           </>
         ) : outcome.status === 'paid' ? (
           <>
@@ -120,7 +118,7 @@ export function ClaimOverlay({ ballot, onClose }: { ballot: Ballot; onClose: (pa
                 onPress={() => Linking.openURL(outcome.explorerUrl).catch(console.warn)}
               />
             ) : null}
-            <NeonButton accent={colors.gold} label="Back to the streets" onPress={() => onClose(true)} />
+            <NeonButton accent={colors.gold} label="Continue" onPress={() => onClose(true)} />
           </>
         ) : (
           <>
@@ -142,14 +140,14 @@ export function ClaimOverlay({ ballot, onClose }: { ballot: Ballot; onClose: (pa
 }
 
 const styles = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: '#17110be8', justifyContent: 'center', padding: 22, zIndex: 40 },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: '#100e1be8', justifyContent: 'center', padding: 22, zIndex: 40 },
   card: {
     gap: 14,
     alignItems: 'stretch',
     backgroundColor: colors.panel,
-    borderWidth: 4,
+    borderWidth: 1,
     borderColor: colors.gold,
-    borderRadius: 6,
+    borderRadius: 14,
     padding: 22,
     ...slab(8),
   },

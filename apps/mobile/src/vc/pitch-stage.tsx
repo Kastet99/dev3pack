@@ -1,7 +1,9 @@
 // VC Arena: two pitch cards on stage. Swipe between them, then back one.
 import { useRef, useState } from 'react'
 import {
+  Image,
   LayoutChangeEvent,
+  Linking,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -9,9 +11,10 @@ import {
   ScrollViewInstance,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native'
-import Animated, { FadeInRight } from 'react-native-reanimated'
+import Animated, { FadeInRight, useReducedMotion } from 'react-native-reanimated'
 import type { Card, Quest, Side } from '@/src/contracts/api'
 import { NeonButton } from '@/src/ui/components'
 import { colors, fonts, slab } from '@/src/ui/theme'
@@ -30,15 +33,16 @@ export function PitchStage({
   disabled: boolean
   onPick: (side: Side) => void
 }) {
+  const reducedMotion = useReducedMotion()
   const [width, setWidth] = useState(0)
   const [page, setPage] = useState(0)
   const scroller = useRef<ScrollViewInstance>(null)
 
-  const show = (index: number) => scroller.current?.scrollTo({ x: index * (width + GAP), animated: true })
+  const show = (index: number) => scroller.current?.scrollTo({ x: index * (width + GAP), animated: !reducedMotion })
 
   return (
     <View style={{ gap: 10 }} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
-      <View style={styles.tabs}>
+      <View style={styles.tabs} accessibilityRole="tablist">
         {SIDES.map((side, i) => (
           <Pressable
             key={side}
@@ -62,6 +66,7 @@ export function PitchStage({
         snapToInterval={width + GAP}
         decelerationRate="fast"
         contentContainerStyle={{ gap: GAP }}
+        disableIntervalMomentum
         onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
           if (width) setPage(Math.round(e.nativeEvent.contentOffset.x / (width + GAP)))
         }}
@@ -103,41 +108,98 @@ function Pitch({
   onBack: () => void
   onOther: () => void
 }) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions()
+  const landscape = screenWidth > screenHeight
   return (
-    <Animated.View entering={FadeInRight.delay(number * 120)} style={[styles.card, { width }, backed && styles.backed]}>
-      <Text style={styles.kicker}>PITCH {number} OF 2</Text>
-      <Text style={styles.name}>{card.name}</Text>
-      <Text style={styles.oneLiner}>{card.oneLiner}</Text>
-      <View style={styles.rule} />
-      {card.claims.slice(0, 3).map((claim, i) => (
-        <View key={claim} style={styles.claimRow}>
-          <Text style={styles.claimIndex}>0{i + 1}</Text>
-          <Text style={styles.claim}>{claim}</Text>
+    <Animated.View
+      entering={FadeInRight.delay(number * 120)}
+      style={[styles.card, { width }, landscape && styles.cardWide, backed && styles.backed]}
+    >
+      {card.imageUrl && !imageFailed ? (
+        <Image
+          source={{ uri: card.imageUrl }}
+          style={[styles.art, landscape && styles.artWide]}
+          resizeMode="cover"
+          onError={() => setImageFailed(true)}
+        />
+      ) : null}
+      <View style={styles.pitchBody}>
+        <Text style={styles.kicker}>PITCH {number} OF 2</Text>
+        <Text style={[styles.name, landscape && styles.nameWide]}>{card.name}</Text>
+        <Text style={styles.oneLiner}>{card.oneLiner}</Text>
+        <View style={styles.rule} />
+        {card.claims.slice(0, 3).map((claim, i) => (
+          <Text key={i} style={styles.claim}>
+            • {claim}
+          </Text>
+        ))}
+        <Text style={styles.description}>{card.description}</Text>
+      </View>
+      <View style={[styles.pitchActions, landscape && styles.actionsWide]}>
+        <NeonButton
+          accent={backed ? colors.gold : colors.teal}
+          disabled={disabled}
+          label={backed ? '✓ Pitch picked' : 'Back this pitch'}
+          onPress={onBack}
+        />
+        <View style={styles.pitchLinks}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => {
+              if (/^https?:\/\//i.test(card.sourceUrl)) Linking.openURL(card.sourceUrl).catch(console.warn)
+            }}
+            style={styles.pitchLink}
+          >
+            <Text style={styles.swipe}>Open site ↗</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={onOther} style={styles.pitchLink}>
+            <Text style={styles.swipe}>{number === 1 ? 'Next pitch →' : '← First pitch'}</Text>
+          </Pressable>
         </View>
-      ))}
-      <Text style={styles.description}>{card.description}</Text>
-      <NeonButton accent={backed ? colors.gold : colors.teal} disabled={disabled} label={backed ? '★ Backed' : 'Back this pitch'} onPress={onBack} />
-      <Pressable accessibilityRole="button" onPress={onOther} hitSlop={8}>
-        <Text style={styles.swipe}>{number === 1 ? 'See the other pitch →' : '← See the other pitch'}</Text>
-      </Pressable>
+      </View>
     </Animated.View>
   )
 }
 
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: 8 },
-  tab: { flex: 1, borderWidth: 3, borderColor: colors.gold, borderRadius: 4, paddingVertical: 6, paddingHorizontal: 8 },
+  tab: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 8,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
   tabActive: { backgroundColor: colors.gold, borderColor: colors.ink },
   tabText: { color: colors.gold, fontFamily: fonts.heading, fontSize: 14, textAlign: 'center' },
-  card: { borderWidth: 4, borderColor: colors.ink, borderRadius: 4, padding: 18, gap: 10, backgroundColor: colors.paper },
+  card: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 12,
+    padding: 18,
+    gap: 8,
+    backgroundColor: colors.panel,
+    overflow: 'hidden',
+  },
   backed: { borderColor: colors.gold, ...slab(6) },
-  kicker: { color: '#a4482f', fontFamily: fonts.heading, fontSize: 12, letterSpacing: 3 },
-  name: { color: colors.ink, fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },
-  oneLiner: { color: colors.ink, fontFamily: fonts.bold, fontSize: 18, lineHeight: 25 },
-  rule: { height: 3, backgroundColor: colors.ink },
-  claimRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  claimIndex: { color: '#a4482f', fontFamily: fonts.display, fontSize: 17 },
-  claim: { flex: 1, color: colors.ink, fontFamily: fonts.bold, fontSize: 16 },
-  description: { color: '#5a4a31', fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
-  swipe: { color: '#5a4a31', fontFamily: fonts.heading, fontSize: 13, textAlign: 'center' },
+  cardWide: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 14 },
+  art: { height: 120, borderRadius: 8 },
+  artWide: { width: '22%', maxWidth: 165, height: 124 },
+  pitchBody: { flexShrink: 1, flexGrow: 1, gap: 3 },
+  pitchActions: { gap: 4 },
+  actionsWide: { maxWidth: '32%' },
+  nameWide: { fontSize: 25, lineHeight: 31 },
+  kicker: { color: colors.gold, fontFamily: fonts.heading, fontSize: 12, letterSpacing: 3 },
+  name: { color: colors.text, fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },
+  oneLiner: { color: colors.text, fontFamily: fonts.bold, fontSize: 18, lineHeight: 25 },
+  rule: { height: 1, backgroundColor: colors.line },
+  claim: { color: colors.text, fontFamily: fonts.bold, fontSize: 16 },
+  description: { color: colors.muted, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  pitchLinks: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' },
+  pitchLink: { minHeight: 44, justifyContent: 'center' },
+  swipe: { color: colors.muted, fontFamily: fonts.heading, fontSize: 13, textAlign: 'center' },
 })

@@ -3,7 +3,7 @@
     "name": "Founder Arena",
     "slug": "founder-arena",
     "version": "0.2.0",
-    "orientation": "landscape",
+    "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "founderarena",
     "userInterfaceStyle": "dark",
@@ -17,9 +17,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "xyz.founderarena.app",
       "versionCode": 2,
-      "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW"
-      ]
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "plugins": [
       "expo-font",

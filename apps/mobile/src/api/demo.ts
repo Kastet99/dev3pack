@@ -51,8 +51,14 @@ const QUESTS: Quest[] = [
 
 const delay = (ms = 450) => new Promise((resolve) => setTimeout(resolve, ms))
 
-export function createDemoApi(): Api {
-  const votes = new Map<string, { questId: string; wallet: string; choice: Side }>()
+export const PRACTICE_PLAYER = 'local-practice-player'
+
+type DemoVote = { questId: string; wallet: string; choice: Side }
+type DemoStore = { read(): Promise<DemoVote[]>; write(votes: DemoVote[]): Promise<void> }
+
+export function createDemoApi(store?: DemoStore): Api {
+  const loaded = store?.read().catch(() => []) ?? Promise.resolve([])
+  let changes = loaded
   return {
     mode: 'demo',
     async chainMode() {
@@ -60,19 +66,28 @@ export function createDemoApi(): Api {
     },
     async nextQuest(wallet, building) {
       await delay()
-      const voted = new Set([...votes.values()].filter((v) => v.wallet === wallet).map((v) => v.questId))
+      const voted = new Set((await changes).filter((v) => v.wallet === wallet).map((v) => v.questId))
       return QUESTS.find((q) => q.building === building && !voted.has(q.id)) ?? null
     },
     async vote(input) {
       await delay()
       const voteId = `demo-${input.questId}-${input.wallet}`
-      if (votes.has(voteId)) throw new ApiRequestError(409, 'this wallet already voted on this duel')
-      votes.set(voteId, input)
+      const changesBeforeVote = changes
+      const next = changesBeforeVote.then(async (votes) => {
+        if (votes.some((vote) => vote.wallet === input.wallet && vote.questId === input.questId)) {
+          throw new ApiRequestError(409, 'this wallet already voted on this duel')
+        }
+        const updated = [...votes, { wallet: input.wallet, questId: input.questId, choice: input.choice }]
+        await store?.write(updated)
+        return updated
+      })
+      changes = next.catch(() => changesBeforeVote)
+      await next
       return { voteId }
     },
     async result(questId, wallet) {
       await delay(250)
-      const mine = votes.get(`demo-${questId}-${wallet}`)
+      const mine = (await changes).find((vote) => vote.questId === questId && vote.wallet === wallet)
       if (!mine) throw new ApiRequestError(403, 'results open after you vote or when the quest settles')
       const votesA = mine.choice === 'a' ? 5 : 4
       const votesB = 8 - votesA

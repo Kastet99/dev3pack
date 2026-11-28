@@ -8,8 +8,8 @@ import map from './map.json'
 type Clock = { clock: SharedValue<number> }
 type Building = (typeof map.buildings)[number]
 
-const INK = '#231a12'
-const CREAM = '#fff4d8'
+const INK = '#141528'
+const CREAM = '#fff1e9'
 const nodes = map.nodes as Record<string, { x: number; y: number }>
 
 function polygon(points: number[][]): SkPath {
@@ -32,7 +32,7 @@ export function Sun({ clock }: Clock) {
   const opacity = useDerivedValue(() => 0.45 + 0.2 * Math.sin(clock.get() / 1400))
   return (
     <Circle cx={820} cy={330} r={330} opacity={opacity}>
-      <RadialGradient c={vec(820, 330)} r={330} colors={['#fff0b488', '#fff0b400']} />
+      <RadialGradient c={vec(820, 330)} r={330} colors={['#ffbda459', '#ffbda400']} />
     </Circle>
   )
 }
@@ -57,7 +57,7 @@ export function Birds({ clock }: Clock) {
     })
     return builder.build()
   })
-  return <Path path={path} style="stroke" strokeWidth={6} strokeJoin="round" strokeCap="round" color="#3b2a1ecc" />
+  return <Path path={path} style="stroke" strokeWidth={6} strokeJoin="round" strokeCap="round" color="#24283bcc" />
 }
 
 /** A small prop plane towing a banner across the evening sky. */
@@ -84,7 +84,7 @@ export function BannerPlane({ clock, font }: Clock & { font: SkFont | null }) {
       <Path path={Skia.PathBuilder.Make().moveTo(124, -6).lineTo(170, -34).moveTo(124, -6).lineTo(170, 34).build()} style="stroke" strokeWidth={3} color={INK} />
       <Group transform={wave}>
         <Inked path={shapes.banner} color={CREAM} />
-        {font ? <SkiaText x={188} y={13} text={label} font={font} color="#a4482f" /> : null}
+        {font ? <SkiaText x={188} y={13} text={label} font={font} color="#824864" /> : null}
       </Group>
       <Inked path={shapes.body} color="#c9573c" />
       <Inked path={shapes.wing} color="#e7b15c" />
@@ -114,7 +114,7 @@ export function Dust({ clock }: Clock) {
     }
     return builder.build()
   })
-  return <Path path={path} style="stroke" strokeWidth={7} strokeCap="round" color="#ffe3a055" />
+  return <Path path={path} style="stroke" strokeWidth={7} strokeCap="round" color="#b9abd755" />
 }
 
 /** Open doors get a spinning marker; closed ones wear a swinging sign. */
@@ -160,8 +160,8 @@ function Marker({ clock, building, phase }: Clock & { building: Building; phase:
       </Group>
       <Path path={shapes.base} style="stroke" strokeWidth={5} color={color} />
       <Group transform={arrow}>
-        <Path path={shapes.full} color="#ffd34f" />
-        <Path path={shapes.shade} color="#e0962a" />
+        <Path path={shapes.full} color="#ffcf87" />
+        <Path path={shapes.shade} color="#ee8a85" />
         <Path path={shapes.full} color={INK} style="stroke" strokeWidth={7} strokeJoin="round" />
       </Group>
     </Group>
@@ -191,7 +191,7 @@ function ClosedSign({ clock, building, font, phase }: Clock & { building: Buildi
     <Group transform={swing} origin={vec(x, y - 50)}>
       <Path path={chains} style="stroke" strokeWidth={5} color={INK} />
       <Circle cx={x} cy={y - 50} r={9} color={INK} />
-      <Inked path={plate} color="#a4482f" ink={6} />
+      <Inked path={plate} color="#824864" ink={6} />
       {font ? <SkiaText x={x - width / 2} y={y + 38} text={label} font={font} color={CREAM} /> : null}
     </Group>
   )

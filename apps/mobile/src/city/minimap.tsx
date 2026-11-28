@@ -1,71 +1,99 @@
-// Round neighbourhood map that follows the player.
-import { Canvas, Circle, Group, Image, Path, Skia, SkImage } from '@shopify/react-native-skia'
-import { useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Canvas, Circle, Group, Path, Skia, SkPath } from '@shopify/react-native-skia'
+import { StyleSheet, Text, View } from 'react-native'
 import { SharedValue, useDerivedValue } from 'react-native-reanimated'
+import { buildingTheme, colors, fonts } from '@/src/ui/theme'
+import type { BuildingId } from '@/src/contracts/api'
 import map from './map.json'
 
-export const MINIMAP_SIZE = 144
-const INK = '#17110b'
-/** Painting pixels to minimap points. */
-const ZOOM = 0.15
+const SIZE = 118
+const RADIUS = SIZE / 2
+const ZOOM = 0.14
+const nodes = map.nodes as Record<string, { x: number; y: number }>
+const streets = Skia.PathBuilder.Make()
+for (const [from, to] of map.edges) {
+  const a = nodes[from!]!
+  const b = nodes[to!]!
+  streets.moveTo(a.x, a.y).lineTo(b.x, b.y)
+}
+const streetsPath = streets.build()
+const clip = Skia.PathBuilder.Make()
+  .addCircle(RADIUS, RADIUS, RADIUS - 3)
+  .build()
+const arrow = Skia.PathBuilder.Make().moveTo(9, 0).lineTo(-6, -6).lineTo(-3, 0).lineTo(-6, 6).close().build()
 
 export function Minimap({
-  image,
-  district,
   x,
   y,
   facing,
+  route,
+  routeColor,
 }: {
-  image: SkImage
-  district: SkImage | null
   x: SharedValue<number>
   y: SharedValue<number>
   facing: SharedValue<number>
+  route: SharedValue<SkPath>
+  routeColor: string
 }) {
-  const r = MINIMAP_SIZE / 2
   const world = useDerivedValue(() => [
-    { translateX: r },
-    { translateY: r },
+    { translateX: RADIUS },
+    { translateY: RADIUS },
     { scale: ZOOM },
     { translateX: -x.get() },
     { translateY: -y.get() },
   ])
-  const pointer = useDerivedValue(() => [{ translateX: r }, { translateY: r }, { scaleX: facing.get() }])
-  const shapes = useMemo(
-    () => ({
-      clip: Skia.PathBuilder.Make().addCircle(r, r, r - 4).build(),
-      arrow: Skia.PathBuilder.Make().moveTo(10, 0).lineTo(-7, -8).lineTo(-3, 0).lineTo(-7, 8).close().build(),
-    }),
-    [r],
-  )
+  const pointer = useDerivedValue(() => [{ translateX: RADIUS }, { translateY: RADIUS }, { scaleX: facing.get() }])
+
   return (
-    <View style={styles.frame} accessibilityLabel="Neighbourhood map" pointerEvents="none">
+    <View style={styles.frame} accessibilityLabel="District minimap" pointerEvents="none">
       <Canvas style={styles.frame}>
-        <Circle cx={r} cy={r} r={r} color={INK} />
-        <Group clip={shapes.clip}>
-          <Circle cx={r} cy={r} r={r} color="#8d6e48" />
+        <Circle cx={RADIUS} cy={RADIUS} r={RADIUS} color="#111321f5" />
+        <Group clip={clip}>
           <Group transform={world}>
-            <Image image={image} x={0} y={0} width={map.width} height={3000} />
-            {district ? Array.from({ length: map.height / 3000 - 1 }, (_, i) => (
-              <Image key={i} image={district} x={0} y={(i + 1) * 3000} width={map.width} height={3000} />
-            )) : null}
-            {map.buildings.map((building) => (
-              <Group key={building.id}>
-                <Circle cx={building.center.x} cy={building.center.y + 60} r={50} color={INK} />
-                <Circle cx={building.center.x} cy={building.center.y + 60} r={34} color={building.locked ? '#8a7a66' : '#ffd34f'} />
-              </Group>
-            ))}
+            <Path path={streetsPath} color="#555772" style="stroke" strokeWidth={83} strokeCap="round" />
+            <Path path={streetsPath} color="#303249" style="stroke" strokeWidth={63} strokeCap="round" />
+            <Path
+              path={route}
+              color={routeColor}
+              style="stroke"
+              strokeWidth={21}
+              strokeCap="round"
+              strokeJoin="round"
+            />
+            {map.buildings.map((building) => {
+              const door = nodes[building.door]!
+              return (
+                <Group key={building.id}>
+                  <Circle cx={door.x} cy={door.y} r={34} color={colors.ink} />
+                  <Circle
+                    cx={door.x}
+                    cy={door.y}
+                    r={24}
+                    color={building.locked ? '#77768e' : buildingTheme[building.id as BuildingId].accent}
+                  />
+                </Group>
+              )
+            })}
           </Group>
         </Group>
-        <Circle cx={r} cy={r} r={r - 3} color="#e7b15c" style="stroke" strokeWidth={2.5} />
+        <Circle cx={RADIUS} cy={RADIUS} r={RADIUS - 1} color="#777795" style="stroke" strokeWidth={1.5} />
         <Group transform={pointer}>
-          <Path path={shapes.arrow} color="#fff9e9" />
-          <Path path={shapes.arrow} color={INK} style="stroke" strokeWidth={2} />
+          <Path path={arrow} color={colors.text} />
+          <Path path={arrow} color={colors.ink} style="stroke" strokeWidth={1.4} />
         </Group>
       </Canvas>
+      <Text style={styles.north}>N</Text>
     </View>
   )
 }
 
-const styles = StyleSheet.create({ frame: { width: MINIMAP_SIZE, height: MINIMAP_SIZE } })
+const styles = StyleSheet.create({
+  frame: { width: SIZE, height: SIZE },
+  north: {
+    position: 'absolute',
+    top: 4,
+    alignSelf: 'center',
+    color: colors.text,
+    fontFamily: fonts.heading,
+    fontSize: 10,
+  },
+})

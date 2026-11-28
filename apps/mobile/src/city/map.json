@@ -1566,7 +1566,7 @@
     {
       "id": "vc_arena",
       "label": "VC ARENA",
-      "color": "#e7b15c",
+      "color": "#ffcf87",
       "locked": false,
       "door": "arena_door",
       "center": {
@@ -1589,7 +1589,7 @@
     {
       "id": "design_studio",
       "label": "DESIGN STUDIO",
-      "color": "#e2703f",
+      "color": "#d8757f",
       "locked": false,
       "door": "design_door",
       "center": {
@@ -1612,7 +1612,7 @@
     {
       "id": "byte_studio",
       "label": "BYTE STUDIO",
-      "color": "#4f9e93",
+      "color": "#529ca1",
       "locked": false,
       "door": "byte_door",
       "center": {
@@ -1635,7 +1635,7 @@
     {
       "id": "product_lab",
       "label": "PRODUCT LAB",
-      "color": "#8f9460",
+      "color": "#7d8198",
       "locked": true,
       "door": "lab_door",
       "center": {
@@ -1658,7 +1658,7 @@
     {
       "id": "office",
       "label": "OFFICE",
-      "color": "#9a7f6c",
+      "color": "#8c778d",
       "locked": true,
       "door": "office_door",
       "center": {

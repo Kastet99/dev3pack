@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createDemoApi } from '@/src/api/demo'
+import { createDemoApi, PRACTICE_PLAYER } from '@/src/api/demo'
 import { createLiveApi } from '@/src/api/live'
 import { ApiRequestError } from '@/src/api/types'
 import { formatUsdc } from '@/src/ui/theme'
@@ -32,9 +32,32 @@ test('the demo hides results until the wallet votes', async () => {
 
 test('server errors keep their status and message', async () => {
   const api = createLiveApi('http://server', async () => new Response('{"error":"nope"}', { status: 409 }))
-  await assert.rejects(api.buildClaim('v'), (e: unknown) => e instanceof ApiRequestError && e.status === 409 && e.message === 'nope')
+  await assert.rejects(
+    api.buildClaim('v'),
+    (e: unknown) => e instanceof ApiRequestError && e.status === 409 && e.message === 'nope',
+  )
   const down = createLiveApi('http://server', async () => {
     throw new TypeError('Network request failed')
   })
   await assert.rejects(down.bounties(), (e: unknown) => e instanceof ApiRequestError && e.status === 0)
+})
+
+test('practice votes survive an API restart and reject a concurrent duplicate', async () => {
+  let saved: { questId: string; wallet: string; choice: 'a' | 'b' }[] = []
+  const store = {
+    async read() {
+      return saved
+    },
+    async write(votes: typeof saved) {
+      saved = votes
+    },
+  }
+  const api = createDemoApi(store)
+  const quest = (await api.nextQuest(PRACTICE_PLAYER, 'vc_arena'))!
+  const input = { questId: quest.id, wallet: PRACTICE_PLAYER, choice: 'a' as const }
+  const votes = await Promise.allSettled([api.vote(input), api.vote(input)])
+  assert.equal(votes.filter(({ status }) => status === 'fulfilled').length, 1)
+  const restored = createDemoApi(store)
+  assert.equal(await restored.nextQuest(PRACTICE_PLAYER, 'vc_arena'), null)
+  assert.equal((await restored.result(quest.id, PRACTICE_PLAYER)).questId, quest.id)
 })

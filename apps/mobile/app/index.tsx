@@ -1,5 +1,1 @@
-import { Game } from '@/src/game'
-
-export default function Home() {
-  return <Game />
-}
+export { default } from '@/src/home'

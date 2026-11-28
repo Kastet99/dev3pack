@@ -20,6 +20,14 @@ export interface Preferences {
 
 const DEFAULTS: Preferences = { muted: false, demo: false, apiUrl: '', voiceConsent: false, builtFor: API_URL }
 const KEY = 'fa:preferences'
+const DEMO_VOTES = 'fa:demo-votes'
+const demoApi = createDemoApi({
+  async read() {
+    const raw = await AsyncStorage.getItem(DEMO_VOTES)
+    return raw ? JSON.parse(raw) : []
+  },
+  write: (votes) => AsyncStorage.setItem(DEMO_VOTES, JSON.stringify(votes)),
+})
 
 interface AppState {
   preferences: Preferences
@@ -63,7 +71,7 @@ export function AppStateProvider({ children, fallback }: PropsWithChildren<{ fal
 
   const demo = preferences?.demo ?? false
   const serverUrl = demo ? '' : (preferences?.apiUrl || API_URL).replace(/\/+$/, '')
-  const api = useMemo(() => (serverUrl ? createLiveApi(serverUrl) : createDemoApi()), [serverUrl])
+  const api = useMemo(() => (serverUrl ? createLiveApi(serverUrl) : demoApi), [serverUrl])
 
   const value = useMemo(
     () => (preferences ? { preferences, update, api, serverUrl } : null),

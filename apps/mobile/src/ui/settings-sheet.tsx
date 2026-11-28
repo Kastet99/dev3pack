@@ -15,6 +15,7 @@ import {
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { API_URL } from '@/src/config'
+import { PassportDetails } from '@/src/passport/passport-section'
 import { useAppState } from '@/src/state/app-state'
 import { useConnect } from '@/src/wallet/use-connect'
 import { describeWalletError } from '@/src/wallet/errors'
@@ -109,9 +110,15 @@ export function SettingsSheet({ onClose, onTour }: { onClose: () => void; onTour
             )}
           </Section>
 
+          {wallet.address && serverUrl ? (
+            <Section title="JUDGE PASSPORT">
+              <PassportDetails serverUrl={serverUrl} wallet={wallet.address} />
+            </Section>
+          ) : null}
+
           <Section title="SERVER">
             <Body style={styles.small}>
-              {preferences.demo ? 'Showing bundled demo data.' : serverUrl || 'No server set: showing demo data.'}
+              {preferences.demo ? 'Practice mode uses bundled duels.' : serverUrl || 'Practice mode is active because no server is set.'}
             </Body>
             <TextInput
               accessibilityLabel="Server address override"
@@ -141,7 +148,7 @@ export function SettingsSheet({ onClose, onTour }: { onClose: () => void; onTour
                 })
               }}
             />
-            <Toggle label="Demo data" value={preferences.demo} onChange={(demo) => update({ demo })} />
+            <Toggle label="Practice mode" value={preferences.demo} onChange={(demo) => update({ demo })} />
           </Section>
 
           {check ? (

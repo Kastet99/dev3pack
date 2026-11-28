@@ -5,7 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import type { Card, Side } from '@/src/contracts/api'
 import { colors, fonts } from '@/src/ui/theme'
 
-export const sideColor: Record<Side, string> = { a: '#ff825d', b: '#75d6c5' }
+export const sideColor: Record<Side, string> = { a: colors.orange, b: colors.teal }
 
 export function FighterCard({
   card,
@@ -36,14 +36,14 @@ export function FighterCard({
         accessibilityLabel={`${side.toUpperCase()}: ${card.name}. ${card.oneLiner}. ${card.description}`}
         disabled={disabled}
         onPress={onPress}
-        style={[
+        style={({ pressed }) => [
           styles.card,
-          { borderColor: selected ? accent : '#424454' },
           selected && { borderColor: accent },
-          dimmed && { opacity: 0.65 },
+          dimmed && { opacity: 0.74 },
+          pressed && { opacity: 0.84 },
         ]}
       >
-        <View style={[styles.poster, landscape && styles.posterLandscape, { backgroundColor: side === 'a' ? '#713e38' : '#315b5c' }]}><View style={[styles.topStripe, { backgroundColor: accent }]} />
+        <View style={[styles.poster, landscape && styles.posterLandscape, { backgroundColor: side === 'a' ? '#61354f' : '#244a59' }]}>
           {image ? (
             <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setBroken(true)} />
           ) : (
@@ -51,6 +51,7 @@ export function FighterCard({
               <Text style={[styles.initial, landscape && styles.initialLandscape]}>{card.name.slice(0, 1).toUpperCase()}</Text>
             </>
           )}
+          <View style={[styles.topStripe, { backgroundColor: accent }]} />
           <View style={[styles.badge, { backgroundColor: accent }]}>
             <Text style={styles.badgeText}>{side.toUpperCase()}</Text>
           </View>
@@ -88,10 +89,10 @@ export function FighterCard({
 
 const styles = StyleSheet.create({
   column: { flex: 1, gap: 10 },
-  card: { flex: 1, borderRadius: 10, borderWidth: 2, overflow: 'hidden', backgroundColor: '#292b3b' },
-  poster: { height: 112, alignItems: 'center', justifyContent: 'center', padding: 10, backgroundColor: '#30333d' },
+  card: { flex: 1, borderRadius: 12, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', backgroundColor: colors.panel },
+  poster: { height: 120, alignItems: 'center', justifyContent: 'center', padding: 10, backgroundColor: '#30333d' },
   posterLandscape: { height: 52, padding: 0 },
-  topStripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 5 },
+  topStripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 3 },
   initial: { color: colors.text, fontFamily: fonts.display, fontSize: 54 },
   initialLandscape: { fontSize: 32 },
   description: { color: '#aeb2bd', fontSize: 12, lineHeight: 18 },
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
   name: { color: '#fff', fontFamily: fonts.heading, fontSize: 18 },
   line: { color: '#c8cbd2', fontSize: 14, lineHeight: 20 },
   claim: { color: '#aeb2bd', fontSize: 12, lineHeight: 18 },
-  pickBar: { marginTop: 'auto', padding: 10, backgroundColor: '#393b4c', alignItems: 'center' },
+  pickBar: { marginTop: 'auto', padding: 10, backgroundColor: colors.panelRaised, alignItems: 'center' },
   pickText: { color: '#e6e6ec', fontFamily: fonts.heading, fontSize: 11, letterSpacing: 1 },
   link: { color: '#b8bdc8', fontSize: 12, textAlign: 'center' },
 })

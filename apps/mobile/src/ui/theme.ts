@@ -1,20 +1,20 @@
 import type { BuildingId } from '@/src/contracts/api'
 
-// Golden-hour neighbourhood: asphalt browns, cream paper, mustard gold.
+// Waterfront at dusk. Coral, mint and gold identify the three venues.
 export const colors = {
-  ink: '#17110b',
-  bg: '#29251e',
-  panel: '#2f2920',
-  panelRaised: '#3d352a',
-  line: '#75633f',
-  paper: '#f6e8c4',
-  text: '#fff9e9',
-  muted: '#d3c29c',
-  orange: '#e0813c',
-  teal: '#7fc0b0',
-  gold: '#e7b15c',
-  money: '#8fbe4a',
-  danger: '#e35a3f',
+  ink: '#100e1b',
+  bg: '#11121f',
+  panel: '#191a2b',
+  panelRaised: '#242538',
+  line: '#424359',
+  paper: '#fff1e9',
+  text: '#fff6f1',
+  muted: '#bbb9cf',
+  orange: '#ffa08b',
+  teal: '#86ead5',
+  gold: '#ffcf87',
+  money: '#aee9b9',
+  danger: '#ff8b9d',
 }
 
 export const fonts = {
@@ -24,22 +24,22 @@ export const fonts = {
   bold: 'Oswald_600SemiBold',
 }
 
-/** Hard offset shadow under lettering, as on a printed poster. */
+/** Soft contrast under lettering over the city. */
 export const stamp = (offset = 3) => ({
   textShadowColor: colors.ink,
-  textShadowOffset: { width: offset, height: offset },
-  textShadowRadius: 1,
+  textShadowOffset: { width: 0, height: offset / 2 },
+  textShadowRadius: offset * 2,
 })
 
-/** Solid block shadow under cards and buttons. */
-export const slab = (offset = 4) => ({ boxShadow: `${offset}px ${offset}px 0px ${colors.ink}` })
+/** Depth under elevated surfaces. */
+export const slab = (offset = 4) => ({ boxShadow: `0px ${offset}px ${offset * 4}px #08091475` })
 
-export const buildingTheme: Record<BuildingId, { name: string; accent: string; tagline: string }> = {
-  design_studio: { name: 'Design Studio', accent: colors.orange, tagline: 'Two designs. One winner. You call it.' },
-  byte_studio: { name: 'Byte Studio', accent: colors.teal, tagline: 'Byte wants a human opinion.' },
-  vc_arena: { name: 'VC Arena', accent: colors.gold, tagline: 'Two pitches. Back one.' },
-  product_lab: { name: 'Product Lab', accent: '#b4b98a', tagline: 'Boarded up until a later season.' },
-  office: { name: 'Office', accent: '#c0a690', tagline: 'Boarded up until a later season.' },
+export const buildingTheme: Record<BuildingId, { name: string; accent: string; tagline: string; activity: string; glyph: string }> = {
+  design_studio: { name: 'Design Studio', accent: colors.orange, tagline: 'Compare two products and pick the stronger design.', activity: 'Design duels', glyph: '◇' },
+  byte_studio: { name: 'Byte Studio', accent: colors.teal, tagline: 'Judge the products Byte brings to the table.', activity: 'Human judgment', glyph: '✳' },
+  vc_arena: { name: 'VC Arena', accent: colors.gold, tagline: 'Review two pitches and decide which one you would back.', activity: 'Pitch battles', glyph: '△' },
+  product_lab: { name: 'Product Lab', accent: '#b4b98a', tagline: 'Boarded up until a later season.', activity: 'Closed', glyph: '×' },
+  office: { name: 'Office', accent: '#c0a690', tagline: 'Boarded up until a later season.', activity: 'Closed', glyph: '×' },
 }
 
 /** USDC base units (6 decimals) as a short display string. */

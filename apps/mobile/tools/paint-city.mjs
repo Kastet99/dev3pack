@@ -1,8 +1,8 @@
-// Paints the golden-hour neighbourhood and writes the matching map data.
+// Paints the waterfront district and writes the matching map data.
 //
 //   cd apps/mobile/tools && npm install && npm run city
 //
-// Original artwork: flat-shaded low-poly shapes with inked edges. Geometry lives
+// Original artwork: layered isometric buildings with practical lighting. Geometry lives
 // here once, so the painting, the walk graph, the door hotspots and the animated
 // overlays can never drift apart. Output:
 //   assets/city/city.jpg
@@ -33,9 +33,9 @@ const rand = () => {
 const between = (a, b) => a + rand() * (b - a)
 const pick = (list) => list[Math.floor(rand() * list.length)]
 
-const INK = '#231a12'
-const CREAM = '#fff4d8'
-const GOLD = '#e7b15c'
+const INK = '#15172b'
+const CREAM = '#ffe4d5'
+const GOLD = '#ffcf87'
 
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
 const rgba = (c, a) => `rgba(${hex(c).join(',')},${a})`
@@ -44,8 +44,8 @@ const mix = (a, b, t) => {
   const y = hex(b)
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`
 }
-const light = (c, t) => mix(c, '#fff0c8', t)
-const dark = (c, t) => mix(c, '#2a1a10', t)
+const light = (c, t) => mix(c, '#f1c6cb', t)
+const dark = (c, t) => mix(c, '#1b2037', t)
 
 function path(points) {
   g.beginPath()
@@ -78,6 +78,13 @@ function stroke(points, color, width, dash) {
   points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)))
   g.stroke()
   g.restore()
+}
+
+function neon(points, color, width = 3) {
+  stroke(points, rgba(color, 0.10), width * 8)
+  stroke(points, rgba(color, 0.21), width * 4)
+  stroke(points, color, width)
+  stroke(points, mix(color, '#fff1ed', 0.64), width * 0.42)
 }
 
 function linear(x0, y0, x1, y1, stops) {
@@ -129,11 +136,11 @@ function lettering(text, x, y, size, color, { font = 'Anton', shadow = 4, spacin
 // ---------------------------------------------------------------- map geometry
 
 const BUILDINGS = [
-  { id: 'vc_arena', label: 'VC ARENA', color: '#e7b15c', locked: false, x: 540, y: 690 },
-  { id: 'design_studio', label: 'DESIGN STUDIO', color: '#e2703f', locked: false, x: 255, y: 1260 },
-  { id: 'byte_studio', label: 'BYTE STUDIO', color: '#4f9e93', locked: false, x: 825, y: 1490 },
-  { id: 'product_lab', label: 'PRODUCT LAB', color: '#8f9460', locked: true, x: 255, y: 1800 },
-  { id: 'office', label: 'OFFICE', color: '#9a7f6c', locked: true, x: 825, y: 1985 },
+  { id: 'vc_arena', label: 'VC ARENA', color: '#ffcf87', locked: false, x: 540, y: 690 },
+  { id: 'design_studio', label: 'DESIGN STUDIO', color: '#d8757f', locked: false, x: 255, y: 1260 },
+  { id: 'byte_studio', label: 'BYTE STUDIO', color: '#529ca1', locked: false, x: 825, y: 1490 },
+  { id: 'product_lab', label: 'PRODUCT LAB', color: '#7d8198', locked: true, x: 255, y: 1800 },
+  { id: 'office', label: 'OFFICE', color: '#8c778d', locked: true, x: 825, y: 1985 },
 ]
 const byId = Object.fromEntries(BUILDINGS.map((b) => [b.id, b]))
 
@@ -196,18 +203,18 @@ for (let tile = 1; tile < 10; tile++) {
 // ---------------------------------------------------------------- sky and horizon
 
 g.fillStyle = linear(0, 0, 0, 780, [
-  [0, '#6d6663'],
-  [0.32, '#a47a5c'],
-  [0.62, '#d89862'],
-  [0.86, '#efbd78'],
-  [1, '#f8dda2'],
+  [0, '#161a39'],
+  [0.32, '#363053'],
+  [0.62, '#7a4667'],
+  [0.86, '#d2787d'],
+  [1, '#f5a28e'],
 ])
 g.fillRect(0, 0, W, 800)
 
 // Low, fat evening sun.
-haze(820, 330, 520, '#ffe6a8', 0.75)
-disc(820, 330, 150, 150, '#ffeab4')
-disc(820, 330, 116, 116, '#fff3cc')
+haze(820, 330, 520, '#ed8d86', 0.75)
+disc(820, 330, 150, 150, '#fecd9d')
+disc(820, 330, 116, 116, '#ffddae')
 
 // Flat clouds.
 for (const [x, y, w] of [[170, 300, 250], [620, 170, 190], [930, 470, 260], [330, 480, 170]]) {
@@ -259,9 +266,9 @@ haze(540, 780, 640, '#ffd89a', 0.5)
 // ---------------------------------------------------------------- ground
 
 g.fillStyle = linear(0, 770, 0, H, [
-  [0, '#c79a63'],
-  [0.25, '#a98453'],
-  [1, '#6d5738'],
+  [0, '#716681'],
+  [0.25, '#565269'],
+  [1, '#383b59'],
 ])
 g.fillRect(0, 768, W, H - 768)
 // Low-poly terrain facets.
@@ -279,16 +286,16 @@ for (const [x, y, rx] of [[110, 1010, 190], [960, 960, 200], [70, 1560, 170], [1
     const a = (i / 9) * Math.PI * 2
     return [x + Math.cos(a) * rx * between(0.75, 1.1), y + Math.sin(a) * rx * 0.46 * between(0.75, 1.1)]
   })
-  poly(points, rgba('#6f7a35', 0.75))
-  poly([points[0], points[1], points[2], points[3], [x, y]], rgba('#c2bc62', 0.22))
+  poly(points, rgba('#294d58', 0.75))
+  poly([points[0], points[1], points[2], points[3], [x, y]], rgba('#528e82', 0.22))
 }
 
 // ---------------------------------------------------------------- streets
 
 // Cross streets that give the blocks a grid.
 function sideStreet(a, b, width) {
-  stroke([a, b], '#cbb58c', width + 26)
-  stroke([a, b], '#554c45', width)
+  stroke([a, b], '#747584', width + 26)
+  stroke([a, b], '#31364b', width)
   stroke([a, b], 'rgba(255,238,200,0.5)', 4, [26, 30])
 }
 sideStreet([-80, 1000], [330, 795], 70)
@@ -300,10 +307,10 @@ sideStreet([-80, 2290], [470, 2015], 74)
 const isSpur = (a, b) => a.includes('door') || b.includes('door')
 for (const [color, extra, scale] of [
   [INK, 62, 1],
-  ['#d3bd93', 54, 1],
+  ['#888392', 54, 1],
   [INK, 6, 1],
-  ['#524a44', 0, 1],
-  ['#5b524b', 0, 0.52],
+  ['#373c52', 0, 1],
+  ['#42465e', 0, 0.52],
 ]) {
   g.save()
   g.lineCap = 'round'
@@ -318,7 +325,7 @@ for (const [color, extra, scale] of [
   }
   g.restore()
 }
-for (const [a, b] of EDGES.filter(([a, b]) => NODES[a][1] < H || NODES[b][1] < H)) stroke([NODES[a], NODES[b]], '#e9b83f', 5, [24, 26])
+for (const [a, b] of EDGES.filter(([a, b]) => NODES[a][1] < H || NODES[b][1] < H)) stroke([NODES[a], NODES[b]], '#d5a77e', 5, [24, 26])
 
 function crosswalk(x, y) {
   for (let i = -3; i <= 3; i++) {
@@ -331,8 +338,8 @@ crosswalk(540, 2035)
 
 // Turnarounds: painted compass roundels where the walker starts and below the arena.
 for (const [x, y, r] of [[...NODES.spawn, 76], [...NODES.plaza_top, 92]]) {
-  disc(x, y, r, r / 2, '#c9a56a', 4)
-  disc(x, y, r * 0.68, r * 0.34, '#8f5f3d', 3)
+  disc(x, y, r, r / 2, '#89748a', 4)
+  disc(x, y, r * 0.68, r * 0.34, '#694c75', 3)
   poly([[x, y - r * 0.28], [x + r * 0.16, y], [x, y + r * 0.28], [x - r * 0.16, y]], CREAM, 3)
 }
 
@@ -340,7 +347,7 @@ for (const [x, y, r] of [[...NODES.spawn, 76], [...NODES.plaza_top, 92]]) {
 
 /** Long evening shadow thrown towards the lower left. */
 function shadow(x, y, rx, ry) {
-  poly([[x - rx, y], [x - rx * 1.55, y + ry * 0.55], [x - rx * 0.45, y + ry * 1.45], [x + rx * 0.25, y + ry], [x + rx, y]], 'rgba(46,24,8,0.28)')
+  poly([[x - rx, y], [x - rx * 1.55, y + ry * 0.55], [x - rx * 0.45, y + ry * 1.45], [x + rx * 0.25, y + ry], [x + rx, y]], 'rgba(18,19,43,0.38)')
 }
 
 /** Screen points of an isometric box standing on a diamond centred at (cx, cy). */
@@ -396,7 +403,7 @@ function windows(p, h, side, { cols, rows, v0 = 0.14, v1 = 0.84, u0 = 0.08, u1 =
       const lo = v0 + r * rh + rh * 0.22
       const hi = v0 + (r + 1) * rh - rh * 0.18
       const lit = rand() < (side === 'right' ? 0.6 : 0.25)
-      poly(quad(face, a, lo, b, hi), boarded ? '#4a382a' : lit ? '#ffd37a' : '#35525c', 2.5)
+      poly(quad(face, a, lo, b, hi), boarded ? '#4a382a' : lit ? '#ffd37a' : '#303d58', 2.5)
       if (boarded) {
         stroke([face(a, lo), face(b, hi)], '#b08a58', 4)
         if (rand() < 0.6) stroke([face(a, hi), face(b, lo)], '#9a774b', 4)
@@ -439,15 +446,19 @@ function signboard(text, x, y, color, size, closed = false) {
   g.restore()
   const h = size + 26
   const rect = (dx, dy) => [[x - width / 2 + dx, y - h / 2 + dy], [x + width / 2 + dx, y - h / 2 + dy], [x + width / 2 + dx, y + h / 2 + dy], [x - width / 2 + dx, y + h / 2 + dy]]
-  poly(rect(7, 8), INK)
+  if (!closed) haze(x, y, width * 0.74, color, 0.5)
+  poly(rect(4, 6), INK)
   poly(rect(0, 0), closed ? '#8c7a64' : INK, 5)
-  stroke([...rect(0, 0).map(([px, py]) => [px + (px < x ? 6 : -6), py + (py < y ? 6 : -6)]), [x - width / 2 + 6, y - h / 2 + 6]], closed ? '#5c4a38' : color, 3)
+  if (!closed) {
+    const outline = rect(0, 0).map(([px, py]) => [px + (px < x ? 5 : -5), py + (py < y ? 4 : -4)])
+    neon([...outline, outline[0]], color)
+  }
   lettering(text, x, y + 1, size, closed ? '#e5d6b8' : CREAM, { shadow: closed ? 2 : 3, spacing: 2, ink: 0 })
   return { x, y, w: Math.round(width), h }
 }
 
 function palm(x, y, s = 1) {
-  poly([[x - 6 * s, y], [x - 74 * s, y + 34 * s], [x - 58 * s, y + 44 * s], [x + 8 * s, y + 6 * s]], 'rgba(46,24,8,0.28)')
+  poly([[x - 6 * s, y], [x - 74 * s, y + 34 * s], [x - 58 * s, y + 44 * s], [x + 8 * s, y + 6 * s]], 'rgba(18,19,43,0.38)')
   const lean = between(-18, 18) * s
   const top = [x + lean, y - 150 * s]
   for (let i = 0; i < 7; i++) {
@@ -535,12 +546,12 @@ const signs = {}
     const point = (u, v) => [ax + (bx - ax) * u, ay + (by - ay) * u - v]
     poly([point(0.22, 14), point(0.78, 14), point(0.78, 78), point(0.5, 98), point(0.22, 78)], '#5a3a28', 3)
     poly([point(0.22, 14), point(0.5, 14), point(0.5, 98), point(0.22, 78)], '#ffcd72')
-    stroke([point(0, 108), point(1, 108)], '#a4482f', 11)
+    neon([point(0, 108), point(1, 108)], GOLD, 4)
   }
   prism(226, y - 84, 76, '#c9895a', 16)
   prism(158, y - 156, 24, '#e0bd84', 14)
   // Flags.
-  for (const [fx, fy, color] of [[x - 196, y - 150, '#a4482f'], [x + 196, y - 150, '#4f9e93'], [x - 104, y - 222, GOLD], [x + 104, y - 222, '#a4482f']]) {
+  for (const [fx, fy, color] of [[x - 196, y - 150, '#a4482f'], [x + 196, y - 150, '#529ca1'], [x - 104, y - 222, GOLD], [x + 104, y - 222, '#a4482f']]) {
     stroke([[fx, fy], [fx, fy - 74]], INK, 6)
     poly([[fx, fy - 74], [fx + 52, fy - 62], [fx, fy - 46]], color, 3)
   }
@@ -570,10 +581,12 @@ const signs = {}
   windows(p, h, 'right', { cols: 5, rows: 1, v0: 0.56, v1: 0.82 })
   // Mural stripes on the shaded wall.
   const face = onFace(p, 'left', h)
-  for (const [lo, color2] of [[0.1, '#4f9e93'], [0.18, GOLD], [0.26, CREAM]]) {
+  for (const [lo, color2] of [[0.1, '#529ca1'], [0.18, GOLD], [0.26, CREAM]]) {
     poly([face(0.06, lo), face(0.94, lo + 0.06), face(0.94, lo + 0.12), face(0.06, lo + 0.06)], color2, 2.5)
   }
-  door(p, h, 'right', { awning: '#4f9e93' })
+  door(p, h, 'right', { awning: '#529ca1' })
+  neon([p.Lt, p.Bt, p.Rt], '#ff8fae', 4)
+  neon([face(0.05, 0.34), face(0.94, 0.34)], '#ff8fae', 3)
   const roof = box(x - 40, y - h - 8, 96, 54, '#d9a066', { ink: 3 })
   windows(roof, 54, 'right', { cols: 3, rows: 1, v0: 0.1, v1: 0.9 })
   g.save()
@@ -608,6 +621,8 @@ const signs = {}
   for (const dx of [-22, 22]) poly([[dx - 10, -14], [dx + 10, -14], [dx + 10, 4], [dx - 10, 4]], INK)
   stroke([[-18, 15], [-6, 21], [8, 21], [20, 14]], INK, 5)
   g.restore()
+  neon([p.Lt, p.Bt, p.Rt], '#77e5d6', 4)
+  neon([face(0.12, 0.51), face(0.88, 0.51)], '#77e5d6')
   // Mast.
   const ax = x + 70
   const ay = y - h - 40
@@ -714,22 +729,35 @@ g.fillStyle = linear(0, 640, 0, 1120, [
 g.fillRect(0, 640, W, 480)
 haze(1080, 260, 1500, '#ffc873', 0.16)
 const vignette = g.createRadialGradient(W / 2, H * 0.5, H * 0.24, W / 2, H * 0.5, H * 0.68)
-vignette.addColorStop(0, 'rgba(40,24,8,0)')
-vignette.addColorStop(1, 'rgba(40,24,8,0.62)')
+vignette.addColorStop(0, 'rgba(18,18,39,0)')
+vignette.addColorStop(1, 'rgba(18,18,39,0.58)')
 g.fillStyle = vignette
 g.fillRect(0, 0, W, H)
 g.fillStyle = linear(0, 0, 0, 420, [
-  [0, 'rgba(34,24,14,0.55)'],
-  [1, 'rgba(34,24,14,0)'],
+  [0, 'rgba(11,15,42,0.68)'],
+  [1, 'rgba(11,15,42,0)'],
 ])
 g.fillRect(0, 0, W, 420)
 
-// Printed-manual texture: scan lines and grain.
-g.fillStyle = 'rgba(40,26,10,0.05)'
-for (let y = 0; y < H; y += 5) g.fillRect(0, y, W, 2)
+// Wet pavement catches the different venue lights and the street lamps.
+for (const [x, y, color] of [[439, 1350, '#ff8fae'], [652, 1586, '#77e5d6'], [540, 936, GOLD], [605, 1700, '#bb9aff'], [470, 2095, '#f8ae87'], [604, 2280, '#77e5d6']]) {
+  g.save()
+  g.translate(x, y)
+  g.scale(1, 0.44)
+  haze(0, 0, 114, color, 0.29)
+  for (let i = 0; i < 18; i++) {
+    const py = between(-75, 122)
+    const px = between(-66, 66)
+    stroke([[px, py], [px + between(12, 62), py]], rgba(color, between(0.04, 0.21)), between(1, 3))
+  }
+  g.restore()
+}
+
+// Fine film grain across the district.
+
 const image = g.getImageData(0, 0, W, H)
 for (let i = 0; i < image.data.length; i += 4) {
-  const n = (rand() - 0.5) * 13
+  const n = (rand() - 0.5) * 8
   image.data[i] += n
   image.data[i + 1] += n
   image.data[i + 2] += n
@@ -745,14 +773,14 @@ writeFileSync(join(root, 'assets/city/city.jpg'), await canvas.encode('jpeg', 90
 const district = createCanvas(W, H)
 const d = district.getContext('2d')
 const sea = d.createLinearGradient(0, 0, W, 0)
-sea.addColorStop(0, '#a49c82'); sea.addColorStop(0.83, '#c3ad8a'); sea.addColorStop(0.84, '#d5c198'); sea.addColorStop(1, '#9fc8c4')
+sea.addColorStop(0, '#53516a'); sea.addColorStop(0.83, '#675e7b'); sea.addColorStop(0.84, '#958597'); sea.addColorStop(1, '#2a536b')
 d.fillStyle = sea; d.fillRect(0, 0, W, H)
 function districtRoad(points, color, width, dash = []) {
   d.strokeStyle = color; d.lineWidth = width; d.lineCap = 'round'; d.lineJoin = 'round'; d.setLineDash(dash)
   d.beginPath(); points.forEach(([x, y], i) => i ? d.lineTo(x, y) : d.moveTo(x, y)); d.stroke(); d.setLineDash([])
 }
 const streets = [DISTRICT_ROUTE, ...DISTRICT_BRANCHES.map(([i, x, y]) => [DISTRICT_ROUTE[i], [x, y]])]
-for (const [color, width] of [['#e5d1ae', 150], ['#77777a', 118], ['#777b7c', 104]]) {
+for (const [color, width] of [['#8a8495', 150], ['#363a52', 118], ['#40445b', 104]]) {
   for (const street of streets) districtRoad(street, color, width)
 }
 for (const street of streets) districtRoad(street, '#f4d17d', 4, [25, 22])
@@ -768,10 +796,15 @@ for (let y = 70; y < H; y += 170) for (let x = 75; x < 960; x += 155) {
   if (nearRoad(x, y)) continue
   const w = 95 + Math.floor(rand() * 25), h = 95 + Math.floor(rand() * 25)
   d.fillStyle = 'rgba(51,46,38,.28)'; d.fillRect(x - w / 2 + 12, y - h / 2 + 15, w, h)
-  d.fillStyle = pick(['#e4d3b9', '#d5b7a0', '#c7c9bc', '#bdada4']); d.fillRect(x - w / 2, y - h / 2, w, h)
-  d.strokeStyle = '#9c9990'; d.lineWidth = 3; d.strokeRect(x - w / 2, y - h / 2, w, h)
-  d.fillStyle = '#aab9b5'; d.fillRect(x - w / 2 + 10, y - h / 2 + 10, w - 20, h - 20)
-  d.fillStyle = '#d1ccc0'; d.fillRect(x - 10, y - 12, 35, 25)
+  d.fillStyle = pick(['#9f8298', '#947e98', '#778997', '#877f9b']); d.fillRect(x - w / 2, y - h / 2, w, h)
+  d.strokeStyle = '#302e47'; d.lineWidth = 3; d.strokeRect(x - w / 2, y - h / 2, w, h)
+  d.fillStyle = '#667c91'; d.fillRect(x - w / 2 + 10, y - h / 2 + 10, w - 20, h - 20)
+  d.fillStyle = '#8a9aa9'; d.fillRect(x - 10, y - 12, 35, 25)
+  d.fillStyle = pick(['#ffca8e', '#f289a2', '#8cd9d2'])
+  for (let wx = x - w / 2 + 12; wx < x + w / 2 - 10; wx += 14) {
+    if (rand() < 0.7) d.fillRect(wx, y + h / 2 - 4, 5, 3)
+  }
+  d.fillStyle = '#c499b5'; d.fillRect(x - w / 2 + 2, y - h / 2 + 2, w - 4, 2)
 }
 // Palms and cars add street-level coastal cues without obscuring the route.
 for (let y = 100; y < H; y += 215) {

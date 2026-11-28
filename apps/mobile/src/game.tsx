@@ -10,12 +10,11 @@ import { CityHandle, CityView } from './city/city-view'
 import { BuildingId, OPEN_BUILDINGS } from './contracts/api'
 import { BuildingPanel } from './duel/building-panel'
 import { useAppState } from './state/app-state'
-import { DOCK_HEIGHT, Hud } from './ui/hud'
+import { Hud } from './ui/hud'
 import { SettingsSheet } from './ui/settings-sheet'
 import { buildingTheme, colors } from './ui/theme'
 import { useWallet } from './wallet/use-wallet'
 
-const INTRO_MS = 3600
 const DOOR_MS = 520
 
 interface Visit {
@@ -37,11 +36,13 @@ export function Game() {
   const [focus, setFocus] = useState<BuildingId | null>(null)
   const [settings, setSettings] = useState(false)
   const [intro, setIntro] = useState(true)
+  const [dockHeight, setDockHeight] = useState(132)
+  const [destination, setDestination] = useState<BuildingId | null>(null)
   const [banner, setBanner] = useState<Banner | null>(null)
   // Tagged with the server that answered, so switching servers resets the label by itself.
   const [health, setHealth] = useState<{ api: Api; chain: ChainMode | 'offline' } | null>(null)
   const { news, dismiss } = useBounties(address)
-  const timers = useRef<{ banner?: ReturnType<typeof setTimeout>; door?: ReturnType<typeof setTimeout>; intro?: ReturnType<typeof setTimeout> }>({})
+  const timers = useRef<{ banner?: ReturnType<typeof setTimeout>; door?: ReturnType<typeof setTimeout>; tour?: ReturnType<typeof setTimeout> }>({})
 
   useEffect(() => {
     if (api.mode !== 'live') return
@@ -69,7 +70,7 @@ export function Game() {
     return () => {
       clearTimeout(pending.banner)
       clearTimeout(pending.door)
-      clearTimeout(pending.intro)
+      clearTimeout(pending.tour)
     }
   }, [])
 
@@ -79,11 +80,18 @@ export function Game() {
     if (next) timers.current.banner = setTimeout(() => setBanner(null), ms)
   }, [])
 
-  const onReady = useCallback(() => {
+  const start = () => {
+    setIntro(false)
     sound.play('whoosh')
     sound.announce('welcome')
-    timers.current.intro = setTimeout(() => setIntro(false), INTRO_MS)
-  }, [sound])
+  }
+
+  const cancelRoute = useCallback(() => {
+    city.current?.cancel()
+    clearTimeout(timers.current.door)
+    clearTimeout(timers.current.tour)
+    setFocus(null)
+  }, [])
 
   const onArrive = useCallback(
     (building: BuildingId) => {
@@ -110,7 +118,7 @@ export function Game() {
   const tour = useCallback(() => {
     setSettings(false)
     // Let the sheet leave before the camera moves.
-    setTimeout(() => {
+    timers.current.tour = setTimeout(() => {
       city.current?.tour((building) => {
         if (!building) return flash(null)
         const open = OPEN_BUILDINGS.includes(building)
@@ -144,9 +152,11 @@ export function Game() {
   const judgeBounty = () => {
     if (!news) return
     dismiss()
+    cancelRoute()
     setSettings(false)
     setFocus(news.building)
     // Byte is calling: skip the walk.
+    setIntro(false)
     setInside({ building: news.building, questId: news.bounty.questId })
   }
 
@@ -154,20 +164,30 @@ export function Game() {
     <View style={styles.screen}>
       <CityView
         ref={city}
-        paused={!!inside || settings}
+        paused={intro || !!inside || settings}
+        inputDisabled={intro || !!inside || settings || !!focus}
         focus={focus}
-        minimapBottom={intro ? null : insets.bottom + (landscape ? 12 : DOCK_HEIGHT + 20)}
+        minimapBottom={intro || inside || settings ? null : insets.bottom + (landscape ? 12 : dockHeight + 22)}
         onArrive={onArrive}
-        onReady={onReady}
+        onDestination={setDestination}
       />
       {inside || settings ? null : (
         <Hud
           wallet={address}
           intro={intro}
+          destination={destination}
+          onStart={start}
+          onDockHeight={setDockHeight}
+          onCancel={cancelRoute}
           banner={banner}
           chain={health?.api === api ? health.chain : null}
-          onSettings={() => setSettings(true)}
-          onTravel={(building) => city.current?.visit(building)}
+          onSettings={() => {
+            cancelRoute()
+            setSettings(true)
+          }}
+          onTravel={(building) => {
+            if (!focus) city.current?.visit(building)
+          }}
         />
       )}
       {inside ? (
@@ -180,7 +200,7 @@ export function Game() {
         />
       ) : null}
       {settings ? <SettingsSheet onClose={() => setSettings(false)} onTour={tour} /> : null}
-      {news ? <BountyAlert news={news} onJudge={judgeBounty} onDismiss={dismiss} /> : null}
+      {news && api.mode === 'live' && !intro && !inside && !settings ? <BountyAlert news={news} onJudge={judgeBounty} onDismiss={dismiss} /> : null}
     </View>
   )
 }
