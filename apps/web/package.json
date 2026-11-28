@@ -32,5 +32,10 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@10.11.0"
+  "packageManager": "pnpm@10.11.0",
+  "pnpm": {
+    "overrides": {
+      "rpc-websockets>uuid": "^11.1.0"
+    }
+  }
 }
