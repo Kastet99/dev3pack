@@ -1,50 +1,35 @@
-# Welcome to your Expo app 👋
+# Founder Arena mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo Android player for Founder Arena. Players walk city, enter Design Studio, choose between two founder cards, optionally record reason, and claim devnet-USDC participation reward through Mobile Wallet Adapter.
 
-## Get started
+## Run locally
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm install
+cp .env.example .env
+# Point this at LAN-reachable API for physical device.
+# EXPO_PUBLIC_API_URL=http://192.168.x.x:3000
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+For Android development build, use `npm run android`. Signed release APK is built with `npm run apk`; this serializes Gradle through `../../scripts/heavy.sh` on this repository's development machine.
 
-## Learn more
+`EXPO_PUBLIC_*` values are bundled into APK. Never put keys or server credentials in `.env`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Tests
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```sh
+npm test
+npx tsc --noEmit
+npm run lint:check
+```
 
-## Join the community
+## Device acceptance flow
 
-Join our community of developers creating universal apps.
+1. Install release APK and open it on same Wi-Fi network as API.
+2. Confirm city map, route, locked buildings, Design Studio, duel screen and audio controls render.
+3. Connect devnet wallet, vote, then claim with fresh wallet that has no SOL.
+4. Confirm rejected signature sends no transaction; confirm retry behavior for expiry and lost connection.
+5. Test microphone consent, transcription and local audio deletion only with enabled transcription service.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+App supports clearly labelled practice mode when API has `CHAIN_MOCK=1`. Practice mode must not be presented as on-chain payment.
