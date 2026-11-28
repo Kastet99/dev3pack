@@ -1,0 +1,20 @@
+{
+  "name": "founder-arena-slide-test-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP tool: an agent pays with x402 to test a slide on real people",
+  "bin": {
+    "founder-arena-slide-test": "index.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@solana/kit": "^8.6.0",
+    "@x402/core": "^2.32.0",
+    "@x402/svm": "^2.32.0",
+    "zod": "^4.6.7"
+  }
+}

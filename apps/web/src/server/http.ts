@@ -32,9 +32,9 @@ export function route<C = unknown>(handler: (req: Request, ctx: C) => Promise<Re
 
 const MAX_BODY = 16 * 1024;
 
-export async function body<S extends z.ZodType>(req: Request, schema: S): Promise<z.infer<S>> {
+export async function body<S extends z.ZodType>(req: Request, schema: S, max = MAX_BODY): Promise<z.infer<S>> {
   const text = await req.text();
-  if (text.length > MAX_BODY) throw new HttpError(413, "body too large");
+  if (text.length > max) throw new HttpError(413, "body too large");
   let raw: unknown = {};
   if (text.trim()) {
     try {

@@ -35,6 +35,17 @@ const mock: ChainApi = {
     const messageHash = createHash("sha256").update(txBase64).digest("hex");
     return { txBase64, messageHash, campaignAddress, vaultAddress: fake("vault") };
   },
+  async paymentAddress() {
+    // Any valid address: no mock transaction is ever sent to it.
+    return "9jemYabmAkDVXK2ESiiXw42oroPyZD9htRy69eGLmkTx";
+  },
+  async fundCampaign({ id }) {
+    const key = id.toString("hex");
+    return { campaignAddress: `mock-slide-${key}`, vaultAddress: `mock-vault-${key}`, signature: `mock-sig-${key}` };
+  },
+  async refundCampaign() {
+    return null;
+  },
   async receiptsOf() {
     return [];
   },

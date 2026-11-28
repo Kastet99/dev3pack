@@ -37,12 +37,13 @@ What this does not prove: only votes that claimed a reward are signed, one perso
 |---|---|---|
 | Judge passport | `/judge/:wallet`, `/api/passport/:wallet`, the app's player card | Built only from the program's receipt accounts: how many paid judgments and how much, never which side |
 | Blinks | `/duel/:questId` to share, `/api/actions/duel/:questId`, `/actions.json` | [Solana Actions](https://solana.com/developers/docs/tools/actions). The vote is stored only after the paid claim is on chain, so every blink vote is signed |
+| Slide test (x402) | `POST /api/slide-tests`, `tools/slide-test-mcp` | An agent pays with [x402](https://github.com/x402-foundation/x402) (`exact` scheme, devnet USDC) to put two versions of a slide in front of players. The [MCP tool](tools/slide-test-mcp/README.md) does it from Claude |
 | Buy judgment | `POST /api/judgments` | HTTP 402 with a transaction that creates and funds a campaign in one step. `apps/web/scripts/agent-buy.mjs` is a working buyer |
 | Seeker | results and export, passport badge | Counts distinct [Seeker Genesis Tokens](https://docs.solanamobile.com/solana-mobile-stack/seeker-genesis-token) behind votes (read-only mainnet lookup). Optional bonus, once per token per duel |
 
 Settings: `AGENT_ORDERS=1` accepts agent orders; it is off by default because it shows strangers' text to players. Byte never reads those cards. `SEEKER_RPC_URL` turns on the Seeker check and `SEEKER_BONUS` the bonus. All are described in `apps/web/.env.example`.
 
-Not verified: blinks in a real blink client, which needs a public HTTPS deployment; the passport panel on a phone; a Seeker device end to end. The 402 flow is our own request format, not an implementation of the x402 standard.
+Not verified: blinks in a real blink client, which needs a public HTTPS deployment; the passport panel on a phone; a Seeker device end to end. The `/api/judgments` 402 flow is our own request format, not x402; `/api/slide-tests` is x402. The refund of an ended slide test has not run on devnet.
 
 ## Quick local run
 
@@ -77,6 +78,8 @@ JITI_ALIAS="{\"@\":\"$PWD/src\"}" ../../scripts/heavy.sh pnpm exec jiti scripts/
 JITI_ALIAS="{\"@\":\"$PWD/src\"}" ../../scripts/heavy.sh pnpm exec jiti scripts/signed-votes.test.ts
 JITI_ALIAS="{\"@\":\"$PWD/src\"}" ../../scripts/heavy.sh pnpm exec jiti scripts/solana-features.test.ts
 JITI_ALIAS="{\"@\":\"$PWD/src\"}" ../../scripts/heavy.sh pnpm exec jiti scripts/slide-duels.test.ts
+# needs `npm install` in tools/slide-test-mcp; reads Solana devnet
+JITI_ALIAS="{\"@\":\"$PWD/src\"}" ../../scripts/heavy.sh pnpm exec jiti scripts/slide-tests-x402.test.ts
 JITI_ALIAS="{\"@\":\"$PWD/src\"}" ../../scripts/heavy.sh pnpm exec jiti scripts/architecture.test.ts
 ../../scripts/heavy.sh npx tsc --noEmit
 ../../scripts/heavy.sh npx eslint src scripts next.config.ts
