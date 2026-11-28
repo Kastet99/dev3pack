@@ -1,0 +1,11 @@
+{
+  "name": "founder-arena-supabase-tests",
+  "private": true,
+  "scripts": {
+    "test:rls": "node test/rls.test.mjs ..",
+    "test:rls:no-auto-grants": "node test/rls.test.mjs .. no-auto-grants"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.11"
+  }
+}
