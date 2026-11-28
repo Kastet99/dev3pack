@@ -14,6 +14,14 @@ Founder Arena is a Solana devnet game for paid human product feedback. Founders 
 
 This is a devnet demonstration, not a production payment system.
 
+## Live on devnet
+
+- Live demo: https://founder-arena-eta.vercel.app
+- Android APK (arm64, Android 7+): https://github.com/Kastet99/dev3pack/releases/latest
+- Solana program: [`7eBjtg2vFwWPhCKpc76Wdz292iY1zLJM8SbjQwJEJrsT`](https://explorer.solana.com/address/7eBjtg2vFwWPhCKpc76Wdz292iY1zLJM8SbjQwJEJrsT?cluster=devnet)
+- Funded seed campaign: [`9jemYabmAkDVXK2ESiiXw42oroPyZD9htRy69eGLmkTx`](https://explorer.solana.com/address/9jemYabmAkDVXK2ESiiXw42oroPyZD9htRy69eGLmkTx?cluster=devnet)
+- Example claim by a wallet with 0 SOL (script smoke test): [transaction](https://explorer.solana.com/tx/49KcJifoFjJvtbpwaALHgLAyjrkYHVqy3cWF5cAdY9v4SFuS89DuSS53mRZBprkWjuftw82dH31J8PAz5iLQB1JA?cluster=devnet)
+
 ## Quick local run
 
 Requirements: Node 22+, pnpm, npm, Rust/Anchor only for program work. Run API first:
