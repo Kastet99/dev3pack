@@ -42,3 +42,8 @@ test('the painting covers any screen', () => {
     assert.ok(x <= 0.001 && y <= 0.001)
   }
 })
+
+test('disconnected walkways do not create a route across the gap', () => {
+  const graph = { nodes: { a: { x: 0, y: 0 }, b: { x: 10, y: 0 }, c: { x: 100, y: 0 }, d: { x: 110, y: 0 } }, edges: [['a', 'b'], ['c', 'd']] }
+  assert.deepEqual(findPath(graph, graph.nodes.a, graph.nodes.d), [graph.nodes.a])
+})

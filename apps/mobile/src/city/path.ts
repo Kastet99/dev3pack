@@ -85,6 +85,7 @@ export function findPath(graph: Graph, start: Point, target: Point): Point[] {
       }
     }
   }
+  if (!cost.has('$to')) return [start]
   const route: Point[] = []
   for (let id: string | undefined = '$to'; id; id = previous.get(id)) route.unshift(nodes[id]!)
   return dedupe([start, ...route])

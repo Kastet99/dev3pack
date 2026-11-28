@@ -69,13 +69,28 @@ export function createMemoryDb(): Db {
       }
       if (query.order) {
         const { column, ascending } = query.order;
-        out = [...out].sort((x, y) => String(x[column]).localeCompare(String(y[column])) * (ascending ? 1 : -1));
+        out = [...out].sort((x, y) => {
+          const a = x[column];
+          const b = y[column];
+          if (a == null || b == null) return a == null && b == null ? 0 : (a == null ? 1 : -1) * (ascending ? 1 : -1);
+          const comparison = typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
+          return comparison * (ascending ? 1 : -1);
+        });
       }
       if (query.limit !== undefined) out = out.slice(0, query.limit);
       return copy(out);
     },
     async update(table, where, patch) {
-      const hit = rows(table).filter((r) => matches(r, where));
+      const current = rows(table);
+      const hit = current.filter((r) => matches(r, where));
+      const updated = current.map((row) => matches(row, where) ? { ...row, ...copy(patch) } : row);
+      for (const key of UNIQUE_KEYS[table]) {
+        for (let i = 0; i < updated.length; i++) {
+          if (updated.slice(i + 1).some((other) => key.every((k) => updated[i][k] === other[k]))) {
+            throw new UniqueViolation(table);
+          }
+        }
+      }
       for (const row of hit) Object.assign(row as object, copy(patch));
       if (hit.length) persist();
       return copy(hit);
